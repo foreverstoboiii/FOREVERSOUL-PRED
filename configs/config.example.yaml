@@ -1,0 +1,47 @@
+paths:
+  raw_meta_dir: data/raw/meta
+  raw_tg: data/raw/telegram/result.json
+  interim_dir: data/interim
+  processed_dir: data/processed
+  verst_results_dir: data/raw/verst_results
+  canva_dir: data/raw/canva
+  models_dir: models
+  reports_dir: reports
+
+meta:
+  source_tz: "America/Los_Angeles"
+  local_tz: "UTC"
+
+tg:
+  bot_name: "archive_bot"
+
+dedup:
+  fuzzy_threshold: 92
+
+match:
+  window_before_days: 7
+  window_after_hours: 4
+  min_score: 0.35
+  draft_caption_threshold: 80
+
+ocr:
+  max_slides_per_group: 1
+  max_width: 1024
+
+target:
+  metric: reach
+  windows:
+    carousel: 15
+    image: 8
+    reel: 8
+  fallback_window: 15
+  min_periods: 3
+  clip: 3.0
+  min_age_days: 7
+
+model:
+  cv_splits: 5
+  cv_gap: 5
+  test_fraction: 0.2
+  svd_components: 8
+  random_seed: 42

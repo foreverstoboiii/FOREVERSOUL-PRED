@@ -1,0 +1,12 @@
+.venv/
+data/
+__pycache__/
+*.py[cod]
+*.parquet
+.pytest_cache/
+models/
+catboost_info/
+configs/config.yaml
+reports/match_report.md
+reports/*.html
+*.egg-info/

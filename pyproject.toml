@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fsp"
+version = "0.1.0"
+description = "End-to-end Instagram post reach prediction & SHAP explainability pipeline"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas",
+    "pyarrow",
+    "numpy",
+    "scikit-learn",
+    "rapidfuzz",
+    "pyyaml",
+]
+
+[project.scripts]
+fsp = "fsp.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
