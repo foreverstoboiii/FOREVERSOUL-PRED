@@ -831,9 +831,10 @@
     overflow-y: auto;
   }
   .audit-wrap {
-    max-width: 1080px;
+    max-width: 1520px;
+    width: 100%;
     margin: 0 auto;
-    padding: 24px 24px 56px 24px;
+    padding: 18px 28px 32px 28px;
   }
   .audit-head {
     display: flex;
@@ -841,7 +842,7 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 8px 20px;
-    margin-bottom: 18px;
+    margin-bottom: 12px;
   }
   .audit-head h2 {
     font-size: 1.35rem;
@@ -859,21 +860,21 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
   .health-card {
     background: var(--surface);
     border-radius: var(--radius-lg);
-    padding: 16px 18px;
+    padding: 13px 16px;
     box-shadow: var(--shadow-panel);
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
   .health-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .health-k { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
   .health-v {
-    font-size: 1.5rem;
+    font-size: 1.38rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
@@ -887,18 +888,37 @@
   .badge-bad { font-size: 0.68rem; font-weight: 500; color: var(--neg); background: var(--neg-soft); padding: 2px 8px; border-radius: 999px; }
 
   .audit-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .audit-row-top {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+  .audit-row-bot {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
   }
   .panel {
     background: var(--surface);
     border-radius: var(--radius-lg);
-    padding: 20px 22px;
+    padding: 16px 20px;
     box-shadow: var(--shadow-panel);
+    display: flex;
+    flex-direction: column;
   }
-  .panel.full { grid-column: 1 / -1; }
-  .panel-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .panel-body-center {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .panel-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .panel h3 { font-size: 0.96rem; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
   .info-tip {
     display: inline-grid;
@@ -923,7 +943,7 @@
     padding: 4px 8px 9px 0;
     border-bottom: 1px solid var(--line-strong);
   }
-  .perm-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
+  .perm-table td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
   .perm-table tr:last-child td { border-bottom: none; }
   .perm-num { font-variant-numeric: tabular-nums; text-align: right; }
 
@@ -971,7 +991,10 @@
   .legend-inline { display: flex; gap: 14px; margin-bottom: 10px; font-size: 0.73rem; color: var(--muted); }
   .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 
-  /* Mobile */
+  /* Tablet & Mobile */
+  @media (max-width: 1120px) {
+    .audit-row-top, .audit-row-bot { grid-template-columns: 1fr; }
+  }
   @media (max-width: 960px) {
     html, body { height: auto; overflow: visible; }
     .audit-scroll { height: auto; overflow: visible; }
@@ -1617,12 +1640,12 @@
       </tr>`;
     }).join("");
 
-    const expSvgH = Math.max(200, exps.length * 32 + 26);
+    const expSvgH = Math.max(180, exps.length * 26 + 18);
     const expMax = Math.max(0.25, ...exps.map((e) => Math.max(Math.abs(e.tg_cv_spearman), Math.abs(e.test_spearman))));
     const expBars = exps.map((e, i) => {
-      const y = i * 32 + 12;
+      const y = i * 26 + 8;
       const zeroX = 195;
-      const scale = 128 / expMax;
+      const scale = 148 / expMax;
       const cvW = Math.abs(e.tg_cv_spearman) * scale;
       const teW = Math.abs(e.test_spearman) * scale;
       const cvX = e.tg_cv_spearman >= 0 ? zeroX : zeroX - cvW;
@@ -1635,25 +1658,25 @@
       const tip = `${label}\nCV ${cvFmt}   Тест ${teFmt}`;
       return `
         <g class="chart-hit" data-tip="${esc(tip)}">
-          <rect x="0" y="${y - 3}" width="420" height="26" fill="transparent" />
-          <text class="svg-lbl" x="0" y="${y + 13}">${esc(label)}</text>
+          <rect x="0" y="${y - 2}" width="450" height="22" fill="transparent" />
+          <text class="svg-lbl" x="0" y="${y + 11}">${esc(label)}</text>
           <g class="${e.tg_cv_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 55}ms">
-            <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="8" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
-            ${cvW > 1 ? `<line x1="${cvCapX.toFixed(1)}" y1="${y}" x2="${cvCapX.toFixed(1)}" y2="${y + 8}" stroke="var(--neu-cap)" stroke-width="1.5"/>` : ""}
+            <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="7" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
+            ${cvW > 1 ? `<line x1="${cvCapX.toFixed(1)}" y1="${y}" x2="${cvCapX.toFixed(1)}" y2="${y + 7}" stroke="var(--neu-cap)" stroke-width="1.5"/>` : ""}
           </g>
           <g class="${e.test_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 55 + 60}ms">
-            <rect class="hit-bar" x="${teX.toFixed(1)}" y="${y + 10}" width="${teW.toFixed(1)}" height="8" rx="1.5" fill="${e.test_spearman >= 0 ? "url(#gPosR)" : "url(#gNegL)"}" opacity="0.9"/>
-            ${teW > 1 ? `<line x1="${teCapX.toFixed(1)}" y1="${y + 10}" x2="${teCapX.toFixed(1)}" y2="${y + 18}" stroke="${e.test_spearman >= 0 ? "var(--pos-cap)" : "var(--neg-cap)"}" stroke-width="1.5"/>` : ""}
+            <rect class="hit-bar" x="${teX.toFixed(1)}" y="${y + 9}" width="${teW.toFixed(1)}" height="7" rx="1.5" fill="${e.test_spearman >= 0 ? "url(#gPosR)" : "url(#gNegL)"}" opacity="0.9"/>
+            ${teW > 1 ? `<line x1="${teCapX.toFixed(1)}" y1="${y + 9}" x2="${teCapX.toFixed(1)}" y2="${y + 16}" stroke="${e.test_spearman >= 0 ? "var(--pos-cap)" : "var(--neg-cap)"}" stroke-width="1.5"/>` : ""}
           </g>
-          <text class="svg-val" x="${(Math.max(zeroX + teW, zeroX + cvW) + 8).toFixed(1)}" y="${y + 14}">${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(2)} / ${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(2)}</text>
+          <text class="svg-val" x="${(Math.max(zeroX + teW, zeroX + cvW) + 8).toFixed(1)}" y="${y + 12}">${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(2)} / ${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(2)}</text>
         </g>`;
     }).join("");
 
     const slots = a.time_slots || [];
-    const tsSvgH = Math.max(140, slots.length * 32 + 22);
+    const tsSvgH = Math.max(136, slots.length * 34 + 14);
     const tsMax = Math.max(1.5, ...slots.map((s) => s.median_mult));
     const tsBars = slots.map((s, i) => {
-      const y = i * 32 + 10;
+      const y = i * 34 + 8;
       const w = (s.median_mult / tsMax) * 196;
       const lbl = s.low_sample ? `${s.label} (${s.n} · мало)` : `${s.label} (${s.n})`;
       const fill = s.low_sample ? "url(#gLowR)" : (s.median_mult >= 1 ? "url(#gPosR)" : "url(#gNeuR)");
@@ -1682,19 +1705,19 @@
       counts[idx]++;
     });
     const maxC = Math.max(1, ...counts);
-    const xOf = (v) => 36 + ((v - minR) / (maxR - minR)) * 372;
+    const xOf = (v) => 36 + ((v - minR) / (maxR - minR)) * 490;
     const rBars = counts.map((c, i) => {
-      const h = (c / maxC) * 102;
-      const bx = 36 + (i / bins) * 372;
-      const bWidth = 372 / bins - 2;
-      const by = 118 - h;
+      const h = (c / maxC) * 112;
+      const bx = 36 + (i / bins) * 490;
+      const bWidth = 490 / bins - 2.5;
+      const by = 130 - h;
       const lo = minR + i * bw;
       const hi = lo + bw;
       const inBand = hi >= a.res_q15 && lo <= a.res_q85;
       const tip = `[${lo.toFixed(2)}, ${hi.toFixed(2)}] · ${c} пост.`;
       return `
         <g class="chart-hit" data-tip="${esc(tip)}">
-          <rect x="${bx.toFixed(1)}" y="12" width="${(bWidth + 2).toFixed(1)}" height="106" fill="transparent" />
+          <rect x="${bx.toFixed(1)}" y="14" width="${(bWidth + 2.5).toFixed(1)}" height="116" fill="transparent" />
           <g class="svg-bar-grow" style="animation-delay:${i * 34}ms">
             <rect class="hit-bar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bWidth.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${inBand ? "url(#gHistPos)" : "url(#gHistNeu)"}" opacity="${inBand ? "0.9" : "0.72"}"/>
             ${c > 0 ? `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + bWidth).toFixed(1)}" y2="${by.toFixed(1)}" stroke="${inBand ? "var(--pos-cap)" : "var(--neu-cap)"}" stroke-width="1.5" opacity="0.9"/>` : ""}
@@ -1704,70 +1727,80 @@
     const q15x = xOf(a.res_q15), q85x = xOf(a.res_q85), zX = xOf(0.0);
 
     $("#auditGrid").innerHTML = `
-      <div class="panel full">
-        <div class="panel-title-row">
-          <h3>Важность признаков</h3>
-          <span class="info-tip" title="Сравнение среднего вклада (SHAP) и падения Spearman при перемешивании на тесте. ΔSpearman > 0: признак помогает.">?</span>
+      <div class="audit-row-top">
+        <div class="panel">
+          <div class="panel-title-row">
+            <h3>Важность признаков</h3>
+            <span class="info-tip" title="Сравнение среднего вклада (SHAP) и падения Spearman при перемешивании на тесте. ΔSpearman > 0: признак помогает.">?</span>
+          </div>
+          <table class="perm-table">
+            <thead><tr><th>Признак</th><th style="text-align:right">Вклад</th><th style="text-align:right">ΔSpearman</th><th style="text-align:right">Статус</th></tr></thead>
+            <tbody>${permRows || '<tr><td colspan="4">Нет данных</td></tr>'}</tbody>
+          </table>
         </div>
-        <table class="perm-table">
-          <thead><tr><th>Признак</th><th style="text-align:right">Вклад</th><th style="text-align:right">ΔSpearman</th><th style="text-align:right">Статус</th></tr></thead>
-          <tbody>${permRows || '<tr><td colspan="4">Нет данных</td></tr>'}</tbody>
-        </table>
+
+        <div class="panel">
+          <div class="panel-title-row">
+            <h3>Качество по этапам</h3>
+            <span class="info-tip" title="Ранговая корреляция Spearman на CV и на отложенном будущем тесте (CV / Тест).">?</span>
+          </div>
+          <div class="legend-inline">
+            <span><span class="legend-dot" style="background:var(--neu-cap)"></span>CV</span>
+            <span><span class="legend-dot" style="background:var(--pos-muted)"></span>Тест</span>
+          </div>
+          <div class="panel-body-center">
+            <svg class="svg-chart" viewBox="0 0 450 ${expSvgH}">
+              <defs>
+                <linearGradient id="gPosR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.22"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.92"/></linearGradient>
+                <linearGradient id="gNegL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ff6961" stop-opacity="0.22"/><stop offset="100%" stop-color="#ff6961" stop-opacity="0.92"/></linearGradient>
+                <linearGradient id="gNeuR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
+                <linearGradient id="gNeuL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
+                <linearGradient id="gLowR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6e6e73" stop-opacity="0.16"/><stop offset="100%" stop-color="#6e6e73" stop-opacity="0.6"/></linearGradient>
+                <linearGradient id="gHistPos" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.18"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.82"/></linearGradient>
+                <linearGradient id="gHistNeu" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.72"/></linearGradient>
+              </defs>
+              <line x1="195" y1="4" x2="195" y2="${expSvgH - 6}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+              ${expBars}
+            </svg>
+          </div>
+        </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-title-row">
-          <h3>Качество по этапам</h3>
-          <span class="info-tip" title="Ранговая корреляция Spearman на CV и на отложенном будущем тесте (CV / Тест).">?</span>
+      <div class="audit-row-bot">
+        <div class="panel">
+          <div class="panel-title-row">
+            <h3>Распределение ошибок (CV)</h3>
+            <span class="info-tip" title="Ошибки прогноза на кросс-валидации. Выделенная область покрывает 70% наблюдений и задаёт коридор прогноза.">?</span>
+          </div>
+          <div class="panel-body-center">
+            <svg class="svg-chart" viewBox="0 0 540 162">
+              <line x1="36" y1="18" x2="526" y2="18" stroke="var(--line)" stroke-width="1"/>
+              <line x1="36" y1="74" x2="526" y2="74" stroke="var(--line)" stroke-width="1"/>
+              <line x1="36" y1="130" x2="526" y2="130" stroke="var(--line-strong)" stroke-width="1"/>
+              <rect x="${q15x.toFixed(1)}" y="14" width="${(q85x - q15x).toFixed(1)}" height="116" fill="var(--pos-muted)" opacity="0.09" rx="3"/>
+              <line x1="${zX.toFixed(1)}" y1="14" x2="${zX.toFixed(1)}" y2="130" stroke="var(--muted)" opacity="0.55" stroke-dasharray="3 3"/>
+              ${rBars}
+              <text class="svg-lbl" x="28" y="22" text-anchor="end">${maxC}</text>
+              <text class="svg-lbl" x="28" y="130" text-anchor="end">0</text>
+              <text class="svg-val" x="${q15x.toFixed(1)}" y="148" text-anchor="middle">${Number(a.res_q15).toFixed(2)}</text>
+              <text class="svg-val" x="${zX.toFixed(1)}" y="148" text-anchor="middle">0</text>
+              <text class="svg-val" x="${q85x.toFixed(1)}" y="148" text-anchor="middle">${Number(a.res_q85).toFixed(2)}</text>
+            </svg>
+          </div>
         </div>
-        <div class="legend-inline">
-          <span><span class="legend-dot" style="background:var(--neu-cap)"></span>CV</span>
-          <span><span class="legend-dot" style="background:var(--pos-muted)"></span>Тест</span>
-        </div>
-        <svg class="svg-chart" viewBox="0 0 420 ${expSvgH}">
-          <defs>
-            <linearGradient id="gPosR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.22"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.92"/></linearGradient>
-            <linearGradient id="gNegL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ff6961" stop-opacity="0.22"/><stop offset="100%" stop-color="#ff6961" stop-opacity="0.92"/></linearGradient>
-            <linearGradient id="gNeuR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
-            <linearGradient id="gNeuL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
-            <linearGradient id="gLowR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6e6e73" stop-opacity="0.16"/><stop offset="100%" stop-color="#6e6e73" stop-opacity="0.6"/></linearGradient>
-            <linearGradient id="gHistPos" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.18"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.82"/></linearGradient>
-            <linearGradient id="gHistNeu" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.72"/></linearGradient>
-          </defs>
-          <line x1="195" y1="4" x2="195" y2="${expSvgH - 8}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
-          ${expBars}
-        </svg>
-      </div>
 
-      <div class="panel">
-        <div class="panel-title-row">
-          <h3>Охват по времени суток</h3>
-          <span class="info-tip" title="Сглаженный медианный множитель охвата к норме канала (пунктир: ×1.0).">?</span>
+        <div class="panel">
+          <div class="panel-title-row">
+            <h3>Охват по времени суток</h3>
+            <span class="info-tip" title="Сглаженный медианный множитель охвата к норме канала (пунктир: ×1.0).">?</span>
+          </div>
+          <div class="panel-body-center">
+            <svg class="svg-chart" viewBox="0 0 420 ${tsSvgH}">
+              <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--muted)" opacity="0.65" stroke-dasharray="3 3"/>
+              ${tsBars}
+            </svg>
+          </div>
         </div>
-        <svg class="svg-chart" viewBox="0 0 420 ${tsSvgH}">
-          <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--muted)" opacity="0.65" stroke-dasharray="3 3"/>
-          ${tsBars}
-        </svg>
-      </div>
-
-      <div class="panel full">
-        <div class="panel-title-row">
-          <h3>Распределение ошибок (CV)</h3>
-          <span class="info-tip" title="Ошибки прогноза на кросс-валидации. Выделенная область покрывает 70% наблюдений и задаёт коридор прогноза.">?</span>
-        </div>
-        <svg class="svg-chart" viewBox="0 0 420 148">
-          <line x1="36" y1="18" x2="408" y2="18" stroke="var(--line)" stroke-width="1"/>
-          <line x1="36" y1="68" x2="408" y2="68" stroke="var(--line)" stroke-width="1"/>
-          <line x1="36" y1="118" x2="408" y2="118" stroke="var(--line-strong)" stroke-width="1"/>
-          <rect x="${q15x.toFixed(1)}" y="12" width="${(q85x - q15x).toFixed(1)}" height="106" fill="var(--pos-muted)" opacity="0.09" rx="3"/>
-          <line x1="${zX.toFixed(1)}" y1="12" x2="${zX.toFixed(1)}" y2="118" stroke="var(--muted)" opacity="0.55" stroke-dasharray="3 3"/>
-          ${rBars}
-          <text class="svg-lbl" x="28" y="22" text-anchor="end">${maxC}</text>
-          <text class="svg-lbl" x="28" y="118" text-anchor="end">0</text>
-          <text class="svg-val" x="${q15x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q15).toFixed(2)}</text>
-          <text class="svg-val" x="${zX.toFixed(1)}" y="136" text-anchor="middle">0</text>
-          <text class="svg-val" x="${q85x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q85).toFixed(2)}</text>
-        </svg>
       </div>
     `;
 
@@ -1793,7 +1826,7 @@
           p.classList.add("in-view");
           obs.unobserve(p);
         });
-      }, { root: scrollRoot, rootMargin: "0px 0px -18% 0px", threshold: 0.25 });
+      }, { root: scrollRoot, rootMargin: "0px 0px -8% 0px", threshold: 0.15 });
       panels.forEach((p) => obs.observe(p));
     });
   }
