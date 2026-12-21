@@ -41,6 +41,7 @@
     --track-bot: rgba(255, 255, 255, 0.07);
     --grain-opacity: 0.022;
     --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-glide: cubic-bezier(0.25, 0.85, 0.35, 1);
     --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
     --radius-lg: 16px;
     --radius-md: 10px;
@@ -628,16 +629,16 @@
   .spectrum-svg { width: 100%; display: block; transition: opacity 220ms ease; overflow: visible; }
   .sp-lbl { fill: var(--muted); font-family: inherit; font-size: 9.5px; }
   .sp-num { fill: var(--muted); font-family: var(--mono); font-size: 9.2px; font-variant-numeric: tabular-nums; }
-  .sp-marker { transition: transform 580ms var(--spring); }
+  .sp-marker { transition: transform 850ms var(--ease-glide); }
   .sp-corridor {
     transform-box: fill-box;
     transform-origin: center center;
-    transition: transform 520ms var(--spring), opacity 420ms ease;
+    transition: transform 780ms var(--ease-glide), opacity 550ms ease;
   }
   .sp-corridor.init { transform: scaleX(0.05); opacity: 0.2; }
   .sp-delta-vec {
     transform-box: fill-box;
-    transition: transform 520ms var(--spring);
+    transition: transform 780ms var(--ease-glide);
   }
   .sp-delta-vec.init { transform: scaleX(0); }
 
@@ -709,7 +710,7 @@
     width: 100%;
     height: 100%;
     transform: scaleX(0);
-    transition: transform 560ms var(--spring);
+    transition: transform 820ms var(--ease-glide);
   }
   .shap-bar.pos {
     background: linear-gradient(90deg, rgba(88, 184, 125, 0.22) 0%, var(--pos-muted) 100%);
@@ -915,8 +916,8 @@
   .panel.anim-pending .svg-bar-grow-l { transform: scaleX(0); }
   .panel.anim-pending .svg-bar-grow { transform: scaleY(0); }
   .panel.in-view .svg-bar-grow-r,
-  .panel.in-view .svg-bar-grow-l { animation: barSlideX 580ms var(--spring) both; }
-  .panel.in-view .svg-bar-grow { animation: barRise 620ms var(--spring) both; }
+  .panel.in-view .svg-bar-grow-l { animation: barSlideX 860ms var(--ease-glide) both; }
+  .panel.in-view .svg-bar-grow { animation: barRise 900ms var(--ease-glide) both; }
   @keyframes barSlideX {
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
@@ -1220,7 +1221,7 @@
       return;
     }
     const start = performance.now();
-    const dur = 360;
+    const dur = 680;
     function step(now) {
       const t = Math.min(1, (now - start) / dur);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -1347,7 +1348,7 @@
         deltaCell = `<span class="shap-delta ${cls}">${txt}</span>`;
       }
       return `
-        <div class="shap-item" data-delay="${idx * 45}">
+        <div class="shap-item" data-delay="${idx * 65}">
           <button type="button" class="shap-trigger ${baseMap ? "with-delta" : ""}" aria-expanded="false">
             <span class="shap-name"><span class="shap-caret" aria-hidden="true">▸</span><span>${esc(f.label)}</span></span>
             <span class="shap-track" aria-hidden="true">
@@ -1593,11 +1594,11 @@
         <g class="chart-hit" data-tip="${esc(tip)}">
           <rect x="0" y="${y - 3}" width="420" height="26" fill="transparent" />
           <text class="svg-lbl" x="0" y="${y + 13}">${esc(label)}</text>
-          <g class="${e.tg_cv_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 38}ms">
+          <g class="${e.tg_cv_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 55}ms">
             <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="8" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
             ${cvW > 1 ? `<line x1="${cvCapX.toFixed(1)}" y1="${y}" x2="${cvCapX.toFixed(1)}" y2="${y + 8}" stroke="var(--neu-cap)" stroke-width="1.5"/>` : ""}
           </g>
-          <g class="${e.test_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 38 + 45}ms">
+          <g class="${e.test_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 55 + 60}ms">
             <rect class="hit-bar" x="${teX.toFixed(1)}" y="${y + 10}" width="${teW.toFixed(1)}" height="8" rx="1.5" fill="${e.test_spearman >= 0 ? "url(#gPosR)" : "url(#gNegL)"}" opacity="0.9"/>
             ${teW > 1 ? `<line x1="${teCapX.toFixed(1)}" y1="${y + 10}" x2="${teCapX.toFixed(1)}" y2="${y + 18}" stroke="${e.test_spearman >= 0 ? "var(--pos-cap)" : "var(--neg-cap)"}" stroke-width="1.5"/>` : ""}
           </g>
@@ -1620,7 +1621,7 @@
           <rect x="0" y="${y - 2}" width="420" height="24" fill="transparent" />
           <text class="svg-lbl" x="0" y="${y + 13}">${esc(lbl)}</text>
           <rect x="155" y="${y + 3}" width="196" height="12" rx="2" fill="var(--well)" />
-          <g class="svg-bar-grow-r" style="animation-delay:${i * 55}ms">
+          <g class="svg-bar-grow-r" style="animation-delay:${i * 80}ms">
             <rect class="hit-bar" x="155" y="${y + 3}" width="${w.toFixed(1)}" height="12" rx="1.5" fill="${fill}" opacity="${s.low_sample ? "0.5" : "0.88"}"/>
             <line x1="${(155 + w).toFixed(1)}" y1="${y + 3}" x2="${(155 + w).toFixed(1)}" y2="${y + 15}" stroke="${cap}" stroke-width="1.5" opacity="${s.low_sample ? "0.6" : "0.95"}"/>
           </g>
@@ -1651,7 +1652,7 @@
       return `
         <g class="chart-hit" data-tip="${esc(tip)}">
           <rect x="${bx.toFixed(1)}" y="12" width="${(bWidth + 2).toFixed(1)}" height="106" fill="transparent" />
-          <g class="svg-bar-grow" style="animation-delay:${i * 24}ms">
+          <g class="svg-bar-grow" style="animation-delay:${i * 34}ms">
             <rect class="hit-bar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bWidth.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${inBand ? "url(#gHistPos)" : "url(#gHistNeu)"}" opacity="${inBand ? "0.9" : "0.72"}"/>
             ${c > 0 ? `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + bWidth).toFixed(1)}" y2="${by.toFixed(1)}" stroke="${inBand ? "var(--pos-cap)" : "var(--neu-cap)"}" stroke-width="1.5" opacity="0.9"/>` : ""}
           </g>
@@ -1738,19 +1739,19 @@
       panels.forEach((p) => p.classList.add("in-view"));
       return;
     }
-    const scrollRoot = window.innerWidth <= 960 ? null : $(".audit-scroll");
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const p = entry.target;
-        p.classList.remove("anim-pending");
-        p.classList.add("in-view");
-        obs.unobserve(p);
-      });
-    }, { root: scrollRoot, threshold: 0.12 });
-    panels.forEach((p) => {
-      p.classList.add("anim-pending");
-      obs.observe(p);
+    panels.forEach((p) => p.classList.add("anim-pending"));
+    requestAnimationFrame(() => {
+      const scrollRoot = window.innerWidth <= 960 ? null : $(".audit-scroll");
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const p = entry.target;
+          p.classList.remove("anim-pending");
+          p.classList.add("in-view");
+          obs.unobserve(p);
+        });
+      }, { root: scrollRoot, rootMargin: "0px 0px -18% 0px", threshold: 0.25 });
+      panels.forEach((p) => obs.observe(p));
     });
   }
 
