@@ -19,6 +19,9 @@ dependencies = [
 [project.scripts]
 fsp = "fsp.cli:main"
 
+[project.optional-dependencies]
+desktop = ["pywebview>=5.0", "pillow>=10.0"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

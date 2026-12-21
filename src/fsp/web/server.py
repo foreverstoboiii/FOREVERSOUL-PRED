@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from fsp.config import PROJECT_ROOT
+from fsp.features.embeddings import DEFAULT_MODEL_NAME, _get_embedder
 from fsp.model.predict import predict_draft
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -26,6 +27,15 @@ def _get_bundle() -> dict[str, Any]:
             raise FileNotFoundError(f"Model bundle not found at {_DEFAULT_BUNDLE_PATH}")
         _BUNDLE_CACHE = joblib.load(_DEFAULT_BUNDLE_PATH)
     return _BUNDLE_CACHE
+
+
+def warmup_embedder(bundle: dict[str, Any] | None = None) -> str:
+    """Preload the ONNX embedding model and run a tiny pass so first prediction is instant."""
+    b = bundle if bundle is not None else _get_bundle()
+    emb_model_name = str(b.get("emb_model_name", DEFAULT_MODEL_NAME))
+    embedder = _get_embedder(emb_model_name)
+    next(iter(embedder.embed(["passage: ok"])))
+    return emb_model_name
 
 
 class PredictRequest(BaseModel):

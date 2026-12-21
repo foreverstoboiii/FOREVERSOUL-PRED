@@ -11,3 +11,5 @@ reports/match_report.md
 reports/*.html
 *.egg-info/
 .unslop-anything/
+logs/
+.desktop_state.json
