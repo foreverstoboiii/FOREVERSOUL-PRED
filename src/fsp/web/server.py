@@ -67,7 +67,7 @@ def api_analytics() -> dict[str, Any]:
     analytics = b.get("analytics")
     if not analytics:
         raise HTTPException(status_code=404, detail="Analytics snapshot not available in bundle")
-    return analytics
+    return {**analytics, "selected_exp_id": b.get("exp_id")}
 
 
 @app.post("/api/predict")

@@ -532,6 +532,66 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
+  .health-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .health-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 160ms ease;
+  }
+  .health-card:hover { border-color: var(--line-strong); }
+  .health-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .health-k { font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+  .health-v {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.4rem;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .health-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .health-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.69rem;
+    color: var(--muted);
+  }
+  .badge-amber {
+    font-size: 0.67rem;
+    font-weight: 500;
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .badge-bad {
+    font-size: 0.67rem;
+    font-weight: 500;
+    color: var(--neg);
+    background: var(--neg-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
   .panel {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -603,6 +663,7 @@
     .shap-main { grid-template-columns: 124px 1fr 48px; gap: 8px; }
     .shap-main.with-delta { grid-template-columns: 114px 1fr 44px 44px; gap: 6px; }
     .audit-grid { grid-template-columns: 1fr; }
+    .health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .audit-wrap { padding: 16px 14px 40px 14px; }
   }
 </style>
@@ -664,6 +725,7 @@
       <h2>Проверка модели</h2>
       <p id="auditMeta">Загрузка…</p>
     </div>
+    <div class="health-grid" id="healthGrid"></div>
     <div class="audit-grid" id="auditGrid"></div>
   </div>
 </section>
@@ -941,9 +1003,82 @@
 
   function renderAnalytics(a) {
     $("#auditMeta").textContent =
-      `${a.n_mature} постов · ${a.n_train_val} обучение · ${a.n_test} тест · Brier ${Number(a.brier_test).toFixed(3)}`;
+      `${a.n_mature} постов · ${a.n_train_val} обучение · ${a.n_test} тест`;
 
-    const permRows = (a.perm_importance || []).map((r) => {
+    const exps = a.experiments || [];
+    const naiveExp = exps.find((e) => e.model === "naive") || { test_mae: 0.645, test_spearman: 0.0 };
+    const selExp = exps.find((e) => e.exp_id === a.selected_exp_id) || exps[exps.length - 1] || naiveExp;
+    const permList = a.perm_importance || [];
+    const posFeats = permList.filter((r) => r.delta_spearman > 0.002).length;
+    const totalFeats = permList.length;
+
+    const spVal = Number(selExp.test_spearman);
+    let spBadge = `<span class="badge-bad">Нет сигнала</span>`;
+    if (spVal > 0.60) spBadge = `<span class="badge-amber">Риск утечки</span>`;
+    else if (spVal >= 0.20) spBadge = `<span class="badge-ok">Сильный</span>`;
+    else if (spVal >= 0.10) spBadge = `<span class="badge-ok">Рабочий</span>`;
+    else if (spVal > 0) spBadge = `<span class="badge-noise">Слабый</span>`;
+
+    const maeVal = Number(selExp.test_mae);
+    const maeRef = Number(naiveExp.test_mae);
+    const maeBadge = maeVal < maeRef ? `<span class="badge-ok">Лучше базы</span>` : `<span class="badge-bad">Хуже базы</span>`;
+
+    const brierVal = Number(a.brier_test);
+    const brierRef = 0.221;
+    const brierBadge = brierVal < brierRef ? `<span class="badge-ok">Лучше базы</span>` : `<span class="badge-noise">На уровне базы</span>`;
+
+    const featBadge = totalFeats > 0 && posFeats / totalFeats >= 0.5
+      ? `<span class="badge-ok">Чистый сигнал</span>`
+      : `<span class="badge-amber">Есть шум</span>`;
+
+    $("#healthGrid").innerHTML = `
+      <div class="health-card">
+        <div class="health-top">
+          <span class="health-k">Spearman (тест)</span>
+          <span class="info-tip" title="> +0.10 рабочий сигнал, > +0.20 сильный, > +0.60 возможна утечка">?</span>
+        </div>
+        <div class="health-v">${spVal >= 0 ? "+" : ""}${spVal.toFixed(3)}</div>
+        <div class="health-foot">
+          <span class="health-ref">база 0.000</span>
+          ${spBadge}
+        </div>
+      </div>
+      <div class="health-card">
+        <div class="health-top">
+          <span class="health-k">MAE (тест)</span>
+          <span class="info-tip" title="Оценивается только в паре со Spearman: должен быть ниже базовой медианы">?</span>
+        </div>
+        <div class="health-v">${maeVal.toFixed(3)}</div>
+        <div class="health-foot">
+          <span class="health-ref">база ${maeRef.toFixed(3)}</span>
+          ${maeBadge}
+        </div>
+      </div>
+      <div class="health-card">
+        <div class="health-top">
+          <span class="health-k">Brier (калибровка)</span>
+          <span class="info-tip" title="Ниже 0.221 — вероятности точнее константы 33%">?</span>
+        </div>
+        <div class="health-v">${brierVal.toFixed(3)}</div>
+        <div class="health-foot">
+          <span class="health-ref">база ${brierRef.toFixed(3)}</span>
+          ${brierBadge}
+        </div>
+      </div>
+      <div class="health-card">
+        <div class="health-top">
+          <span class="health-k">Рабочие признаки</span>
+          <span class="info-tip" title="Доля признаков, реально улучшающих Spearman на тесте">?</span>
+        </div>
+        <div class="health-v">${posFeats} / ${totalFeats}</div>
+        <div class="health-foot">
+          <span class="health-ref">ΔSpearman &gt; 0</span>
+          ${featBadge}
+        </div>
+      </div>
+    `;
+
+    const permRows = permList.map((r) => {
       const works = r.delta_spearman > 0.002;
       const badge = works ? `<span class="badge-ok">Работает</span>` : `<span class="badge-noise">Шум</span>`;
       return `<tr>
@@ -954,7 +1089,6 @@
       </tr>`;
     }).join("");
 
-    const exps = a.experiments || [];
     const expSvgH = Math.max(200, exps.length * 30 + 24);
     const expMax = Math.max(0.25, ...exps.map((e) => Math.max(Math.abs(e.tg_cv_spearman), Math.abs(e.test_spearman))));
     const expBars = exps.map((e, i) => {
