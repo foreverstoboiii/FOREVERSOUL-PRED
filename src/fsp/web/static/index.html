@@ -831,94 +831,141 @@
     overflow-y: auto;
   }
   .audit-wrap {
-    max-width: 1520px;
     width: 100%;
-    margin: 0 auto;
-    padding: 18px 28px 32px 28px;
-  }
-  .audit-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 8px 20px;
-    margin-bottom: 12px;
-  }
-  .audit-head h2 {
-    font-size: 1.35rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin: 0;
-  }
-  .audit-head p {
-    margin: 0;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-  .health-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .health-card {
-    background: var(--surface);
-    border-radius: var(--radius-lg);
-    padding: 13px 16px;
-    box-shadow: var(--shadow-panel);
+    height: 100%;
+    padding: 14px 24px 16px 24px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
   }
-  .health-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .health-k { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
-  .health-v {
-    font-size: 1.38rem;
+  .telemetry-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 0 12px 0;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .telemetry-metrics {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+  }
+  .telemetry-hero {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .telemetry-hero .t-label {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .telemetry-hero .t-val {
+    font-size: 1.55rem;
     font-weight: 600;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
+    line-height: 1;
     font-variant-numeric: tabular-nums;
-    line-height: 1.1;
   }
-  .health-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
-  .health-ref { font-size: 0.71rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .telemetry-hero .t-ref {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetry-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--line-strong);
+    flex-shrink: 0;
+  }
+  .telemetry-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .telemetry-stat .t-label {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .telemetry-stat .t-val {
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetry-stat .t-ref {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .telemetry-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .meta-sep { opacity: 0.35; }
   .badge-ok { font-size: 0.68rem; font-weight: 500; color: var(--pos-muted); background: var(--pos-soft); padding: 2px 8px; border-radius: 999px; }
   .badge-noise { font-size: 0.68rem; color: var(--muted); background: var(--surface-2); padding: 2px 8px; border-radius: 999px; }
   .badge-amber { font-size: 0.68rem; font-weight: 500; color: var(--amber); background: var(--amber-soft); padding: 2px 8px; border-radius: 999px; }
   .badge-bad { font-size: 0.68rem; font-weight: 500; color: var(--neg); background: var(--neg-soft); padding: 2px 8px; border-radius: 999px; }
 
   .audit-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .audit-row-top {
+    flex: 1 1 auto;
+    min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
     gap: 12px;
-    align-items: stretch;
-  }
-  .audit-row-bot {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 12px;
-    align-items: stretch;
   }
   .panel {
     background: var(--surface);
     border-radius: var(--radius-lg);
-    padding: 16px 20px;
+    padding: 14px 18px;
     box-shadow: var(--shadow-panel);
     display: flex;
     flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
   }
   .panel-body-center {
     flex: 1 1 auto;
+    min-height: 0;
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: center;
   }
-  .panel-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .panel-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex: 0 0 auto;
+  }
+  .panel-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .panel-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.73rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
   .panel h3 { font-size: 0.96rem; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
   .info-tip {
     display: inline-grid;
@@ -934,20 +981,21 @@
     flex-shrink: 0;
   }
 
-  table.perm-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .perm-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  table.perm-table { width: 100%; border-collapse: collapse; font-size: 0.80rem; }
   .perm-table th {
     font-size: 0.71rem;
     font-weight: 500;
     color: var(--muted);
     text-align: left;
-    padding: 4px 8px 9px 0;
+    padding: 2px 8px 7px 0;
     border-bottom: 1px solid var(--line-strong);
   }
-  .perm-table td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); }
+  .perm-table td { padding: 4.5px 8px 4.5px 0; border-bottom: 1px solid var(--line); }
   .perm-table tr:last-child td { border-bottom: none; }
   .perm-num { font-variant-numeric: tabular-nums; text-align: right; }
 
-  .svg-chart { width: 100%; display: block; overflow: visible; }
+  .svg-chart { width: 100%; height: 100%; max-height: 100%; display: block; overflow: visible; }
   .svg-lbl { fill: var(--muted); font-family: inherit; font-size: 10.5px; }
   .svg-val { fill: var(--ink); font-family: var(--mono); font-size: 9.8px; font-variant-numeric: tabular-nums; }
   .svg-bar-grow-r { transform-box: fill-box; transform-origin: left center; }
@@ -988,12 +1036,17 @@
     transition: opacity 120ms ease;
   }
   .chart-tooltip.visible { opacity: 1; }
-  .legend-inline { display: flex; gap: 14px; margin-bottom: 10px; font-size: 0.73rem; color: var(--muted); }
+  .legend-inline { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 0.72rem; color: var(--muted); }
   .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 
   /* Tablet & Mobile */
   @media (max-width: 1120px) {
-    .audit-row-top, .audit-row-bot { grid-template-columns: 1fr; }
+    .audit-scroll { height: auto; overflow: visible; }
+    .audit-wrap { height: auto; }
+    .audit-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .panel { overflow: visible; }
+    .svg-chart { height: auto; }
+    .telemetry-bar { flex-wrap: wrap; gap: 10px 16px; }
   }
   @media (max-width: 960px) {
     html, body { height: auto; overflow: visible; }
@@ -1010,8 +1063,9 @@
     .shap-trigger { grid-template-columns: 124px 1fr 48px; gap: 8px; }
     .shap-trigger.with-delta { grid-template-columns: 114px 1fr 44px 44px; gap: 6px; }
     .audit-grid { grid-template-columns: 1fr; }
-    .health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .audit-wrap { padding: 16px 14px 40px 14px; }
+    .telemetry-metrics { flex-wrap: wrap; gap: 10px 16px; }
+    .telemetry-sep { display: none; }
+    .audit-wrap { padding: 14px 14px 40px 14px; }
     .reach-v { font-size: 0.78rem; }
   }
 
@@ -1099,11 +1153,10 @@
   <section id="view-audit" class="view">
     <div class="audit-scroll">
       <div class="audit-wrap">
-        <div class="audit-head">
-          <h2>Проверка модели</h2>
-          <p id="auditMeta">Загрузка...</p>
+        <div class="telemetry-bar">
+          <div class="telemetry-metrics" id="healthGrid"></div>
+          <div class="telemetry-meta" id="auditMeta">Загрузка...</div>
         </div>
-        <div class="health-grid" id="healthGrid"></div>
         <div class="audit-grid" id="auditGrid"></div>
       </div>
     </div>
@@ -1564,8 +1617,8 @@
   }
 
   function renderAnalytics(a) {
-    $("#auditMeta").textContent =
-      `${a.n_mature} постов · ${a.n_train_val} обучение · ${a.n_test} тест`;
+    $("#auditMeta").innerHTML =
+      `<span>${a.n_mature} постов</span><span class="meta-sep">/</span><span>${a.n_train_val} обучение</span><span class="meta-sep">/</span><span>${a.n_test} тест</span>`;
 
     const exps = a.experiments || [];
     const naiveExp = exps.find((e) => e.model === "naive") || { test_mae: 0.645, test_spearman: 0.0 };
@@ -1583,48 +1636,37 @@
 
     const maeVal = Number(selExp.test_mae);
     const maeRef = Number(naiveExp.test_mae);
-    const maeBadge = maeVal < maeRef ? `<span class="badge-ok">Лучше базы</span>` : `<span class="badge-bad">Хуже базы</span>`;
+    const maeTone = maeVal < maeRef ? "tone-pos" : "tone-neg";
 
     const brierVal = Number(a.brier_test);
     const brierRef = 0.221;
-    const brierBadge = brierVal < brierRef ? `<span class="badge-ok">Лучше базы</span>` : `<span class="badge-noise">На уровне базы</span>`;
+    const brierTone = brierVal < brierRef ? "tone-pos" : "";
 
     const featBadge = totalFeats > 0 && posFeats / totalFeats >= 0.5
       ? `<span class="badge-ok">Чистый сигнал</span>`
       : `<span class="badge-amber">Есть шум</span>`;
 
     $("#healthGrid").innerHTML = `
-      <div class="health-card">
-        <div class="health-top">
-          <span class="health-k">Spearman (тест)</span>
-          <span class="info-tip" title="Выше +0.10: рабочий сигнал. Выше +0.20: сильный. Выше +0.60: риск утечки.">?</span>
-        </div>
-        <div class="health-v">${spVal >= 0 ? "+" : ""}${spVal.toFixed(3)}</div>
-        <div class="health-foot"><span class="health-ref">база 0.000</span>${spBadge}</div>
+      <div class="telemetry-hero">
+        <span class="t-label">Spearman</span>
+        <span class="t-val">${spVal >= 0 ? "+" : ""}${spVal.toFixed(3)}</span>
+        ${spBadge}
+        <span class="t-ref">база 0.000</span>
+        <span class="info-tip" title="Ранговая корреляция на отложенном будущем тесте. Выше +0.10: рабочий сигнал. Выше +0.20: сильный. Выше +0.60: риск утечки.">?</span>
       </div>
-      <div class="health-card">
-        <div class="health-top">
-          <span class="health-k">MAE (тест)</span>
-          <span class="info-tip" title="Оценивается в паре со Spearman: должен быть ниже базовой медианы.">?</span>
-        </div>
-        <div class="health-v">${maeVal.toFixed(3)}</div>
-        <div class="health-foot"><span class="health-ref">база ${maeRef.toFixed(3)}</span>${maeBadge}</div>
+      <span class="telemetry-sep" aria-hidden="true"></span>
+      <div class="telemetry-stat">
+        <span class="t-label">MAE</span>
+        <span class="t-val ${maeTone}">${maeVal.toFixed(3)}</span>
+        <span class="t-ref">(база ${maeRef.toFixed(3)})</span>
+        <span class="info-tip" title="Средняя абсолютная ошибка в лог-шкале. Оценивается в паре со Spearman: должна быть ниже базовой медианы.">?</span>
       </div>
-      <div class="health-card">
-        <div class="health-top">
-          <span class="health-k">Brier (калибровка)</span>
-          <span class="info-tip" title="Ниже 0.221: вероятности точнее константы 33%.">?</span>
-        </div>
-        <div class="health-v">${brierVal.toFixed(3)}</div>
-        <div class="health-foot"><span class="health-ref">база ${brierRef.toFixed(3)}</span>${brierBadge}</div>
-      </div>
-      <div class="health-card">
-        <div class="health-top">
-          <span class="health-k">Рабочие признаки</span>
-          <span class="info-tip" title="Доля признаков, реально улучшающих Spearman на тесте.">?</span>
-        </div>
-        <div class="health-v">${posFeats} / ${totalFeats}</div>
-        <div class="health-foot"><span class="health-ref">ΔSpearman &gt; 0</span>${featBadge}</div>
+      <span class="telemetry-sep" aria-hidden="true"></span>
+      <div class="telemetry-stat">
+        <span class="t-label">Brier</span>
+        <span class="t-val ${brierTone}">${brierVal.toFixed(3)}</span>
+        <span class="t-ref">(база ${brierRef.toFixed(3)})</span>
+        <span class="info-tip" title="Калибровка вероятностей попадания в топ-33%. Ниже 0.221: точнее константы 33%.">?</span>
       </div>
     `;
 
@@ -1640,10 +1682,10 @@
       </tr>`;
     }).join("");
 
-    const expSvgH = Math.max(180, exps.length * 26 + 18);
+    const expSvgH = Math.max(170, exps.length * 23 + 14);
     const expMax = Math.max(0.25, ...exps.map((e) => Math.max(Math.abs(e.tg_cv_spearman), Math.abs(e.test_spearman))));
     const expBars = exps.map((e, i) => {
-      const y = i * 26 + 8;
+      const y = i * 23 + 6;
       const zeroX = 195;
       const scale = 148 / expMax;
       const cvW = Math.abs(e.tg_cv_spearman) * scale;
@@ -1658,7 +1700,7 @@
       const tip = `${label}\nCV ${cvFmt}   Тест ${teFmt}`;
       return `
         <g class="chart-hit" data-tip="${esc(tip)}">
-          <rect x="0" y="${y - 2}" width="450" height="22" fill="transparent" />
+          <rect x="0" y="${y - 2}" width="450" height="20" fill="transparent" />
           <text class="svg-lbl" x="0" y="${y + 11}">${esc(label)}</text>
           <g class="${e.tg_cv_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 55}ms">
             <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="7" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
@@ -1673,10 +1715,10 @@
     }).join("");
 
     const slots = a.time_slots || [];
-    const tsSvgH = Math.max(136, slots.length * 34 + 14);
+    const tsSvgH = Math.max(128, slots.length * 32 + 10);
     const tsMax = Math.max(1.5, ...slots.map((s) => s.median_mult));
     const tsBars = slots.map((s, i) => {
-      const y = i * 34 + 8;
+      const y = i * 32 + 6;
       const w = (s.median_mult / tsMax) * 196;
       const lbl = s.low_sample ? `${s.label} (${s.n} · мало)` : `${s.label} (${s.n})`;
       const fill = s.low_sample ? "url(#gLowR)" : (s.median_mult >= 1 ? "url(#gPosR)" : "url(#gNeuR)");
@@ -1727,20 +1769,28 @@
     const q15x = xOf(a.res_q15), q85x = xOf(a.res_q85), zX = xOf(0.0);
 
     $("#auditGrid").innerHTML = `
-      <div class="audit-row-top">
-        <div class="panel">
-          <div class="panel-title-row">
+      <div class="panel">
+        <div class="panel-title-row">
+          <div class="panel-title-left">
             <h3>Важность признаков</h3>
             <span class="info-tip" title="Сравнение среднего вклада (SHAP) и падения Spearman при перемешивании на тесте. ΔSpearman > 0: признак помогает.">?</span>
           </div>
+          <div class="panel-meta">
+            <span>${posFeats} / ${totalFeats} рабочих</span>
+            ${featBadge}
+          </div>
+        </div>
+        <div class="perm-scroll">
           <table class="perm-table">
             <thead><tr><th>Признак</th><th style="text-align:right">Вклад</th><th style="text-align:right">ΔSpearman</th><th style="text-align:right">Статус</th></tr></thead>
             <tbody>${permRows || '<tr><td colspan="4">Нет данных</td></tr>'}</tbody>
           </table>
         </div>
+      </div>
 
-        <div class="panel">
-          <div class="panel-title-row">
+      <div class="panel">
+        <div class="panel-title-row">
+          <div class="panel-title-left">
             <h3>Качество по этапам</h3>
             <span class="info-tip" title="Ранговая корреляция Spearman на CV и на отложенном будущем тесте (CV / Тест).">?</span>
           </div>
@@ -1748,58 +1798,62 @@
             <span><span class="legend-dot" style="background:var(--neu-cap)"></span>CV</span>
             <span><span class="legend-dot" style="background:var(--pos-muted)"></span>Тест</span>
           </div>
-          <div class="panel-body-center">
-            <svg class="svg-chart" viewBox="0 0 450 ${expSvgH}">
-              <defs>
-                <linearGradient id="gPosR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.22"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.92"/></linearGradient>
-                <linearGradient id="gNegL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ff6961" stop-opacity="0.22"/><stop offset="100%" stop-color="#ff6961" stop-opacity="0.92"/></linearGradient>
-                <linearGradient id="gNeuR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
-                <linearGradient id="gNeuL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
-                <linearGradient id="gLowR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6e6e73" stop-opacity="0.16"/><stop offset="100%" stop-color="#6e6e73" stop-opacity="0.6"/></linearGradient>
-                <linearGradient id="gHistPos" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.18"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.82"/></linearGradient>
-                <linearGradient id="gHistNeu" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.72"/></linearGradient>
-              </defs>
-              <line x1="195" y1="4" x2="195" y2="${expSvgH - 6}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
-              ${expBars}
-            </svg>
-          </div>
+        </div>
+        <div class="panel-body-center">
+          <svg class="svg-chart" viewBox="0 0 450 ${expSvgH}">
+            <defs>
+              <linearGradient id="gPosR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.22"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.92"/></linearGradient>
+              <linearGradient id="gNegL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ff6961" stop-opacity="0.22"/><stop offset="100%" stop-color="#ff6961" stop-opacity="0.92"/></linearGradient>
+              <linearGradient id="gNeuR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
+              <linearGradient id="gNeuL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
+              <linearGradient id="gLowR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6e6e73" stop-opacity="0.16"/><stop offset="100%" stop-color="#6e6e73" stop-opacity="0.6"/></linearGradient>
+              <linearGradient id="gHistPos" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.18"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.82"/></linearGradient>
+              <linearGradient id="gHistNeu" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.72"/></linearGradient>
+            </defs>
+            <line x1="195" y1="4" x2="195" y2="${expSvgH - 6}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+            ${expBars}
+          </svg>
         </div>
       </div>
 
-      <div class="audit-row-bot">
-        <div class="panel">
-          <div class="panel-title-row">
+      <div class="panel">
+        <div class="panel-title-row">
+          <div class="panel-title-left">
             <h3>Распределение ошибок (CV)</h3>
             <span class="info-tip" title="Ошибки прогноза на кросс-валидации. Выделенная область покрывает 70% наблюдений и задаёт коридор прогноза.">?</span>
           </div>
-          <div class="panel-body-center">
-            <svg class="svg-chart" viewBox="0 0 540 162">
-              <line x1="36" y1="18" x2="526" y2="18" stroke="var(--line)" stroke-width="1"/>
-              <line x1="36" y1="74" x2="526" y2="74" stroke="var(--line)" stroke-width="1"/>
-              <line x1="36" y1="130" x2="526" y2="130" stroke="var(--line-strong)" stroke-width="1"/>
-              <rect x="${q15x.toFixed(1)}" y="14" width="${(q85x - q15x).toFixed(1)}" height="116" fill="var(--pos-muted)" opacity="0.09" rx="3"/>
-              <line x1="${zX.toFixed(1)}" y1="14" x2="${zX.toFixed(1)}" y2="130" stroke="var(--muted)" opacity="0.55" stroke-dasharray="3 3"/>
-              ${rBars}
-              <text class="svg-lbl" x="28" y="22" text-anchor="end">${maxC}</text>
-              <text class="svg-lbl" x="28" y="130" text-anchor="end">0</text>
-              <text class="svg-val" x="${q15x.toFixed(1)}" y="148" text-anchor="middle">${Number(a.res_q15).toFixed(2)}</text>
-              <text class="svg-val" x="${zX.toFixed(1)}" y="148" text-anchor="middle">0</text>
-              <text class="svg-val" x="${q85x.toFixed(1)}" y="148" text-anchor="middle">${Number(a.res_q85).toFixed(2)}</text>
-            </svg>
-          </div>
+          <div class="panel-meta">70%: ${Number(a.res_q15).toFixed(2)} … ${Number(a.res_q85).toFixed(2)}</div>
         </div>
+        <div class="panel-body-center">
+          <svg class="svg-chart" viewBox="0 0 540 162">
+            <line x1="36" y1="18" x2="526" y2="18" stroke="var(--line)" stroke-width="1"/>
+            <line x1="36" y1="74" x2="526" y2="74" stroke="var(--line)" stroke-width="1"/>
+            <line x1="36" y1="130" x2="526" y2="130" stroke="var(--line-strong)" stroke-width="1"/>
+            <rect x="${q15x.toFixed(1)}" y="14" width="${(q85x - q15x).toFixed(1)}" height="116" fill="var(--pos-muted)" opacity="0.09" rx="3"/>
+            <line x1="${zX.toFixed(1)}" y1="14" x2="${zX.toFixed(1)}" y2="130" stroke="var(--muted)" opacity="0.55" stroke-dasharray="3 3"/>
+            ${rBars}
+            <text class="svg-lbl" x="28" y="22" text-anchor="end">${maxC}</text>
+            <text class="svg-lbl" x="28" y="130" text-anchor="end">0</text>
+            <text class="svg-val" x="${q15x.toFixed(1)}" y="148" text-anchor="middle">${Number(a.res_q15).toFixed(2)}</text>
+            <text class="svg-val" x="${zX.toFixed(1)}" y="148" text-anchor="middle">0</text>
+            <text class="svg-val" x="${q85x.toFixed(1)}" y="148" text-anchor="middle">${Number(a.res_q85).toFixed(2)}</text>
+          </svg>
+        </div>
+      </div>
 
-        <div class="panel">
-          <div class="panel-title-row">
+      <div class="panel">
+        <div class="panel-title-row">
+          <div class="panel-title-left">
             <h3>Охват по времени суток</h3>
             <span class="info-tip" title="Сглаженный медианный множитель охвата к норме канала (пунктир: ×1.0).">?</span>
           </div>
-          <div class="panel-body-center">
-            <svg class="svg-chart" viewBox="0 0 420 ${tsSvgH}">
-              <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--muted)" opacity="0.65" stroke-dasharray="3 3"/>
-              ${tsBars}
-            </svg>
-          </div>
+          <div class="panel-meta">норма ×1.0</div>
+        </div>
+        <div class="panel-body-center">
+          <svg class="svg-chart" viewBox="0 0 420 ${tsSvgH}">
+            <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--muted)" opacity="0.65" stroke-dasharray="3 3"/>
+            ${tsBars}
+          </svg>
         </div>
       </div>
     `;
