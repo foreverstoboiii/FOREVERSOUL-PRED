@@ -229,12 +229,14 @@ def _eval_config(
     hook_emb_all: np.ndarray | None,
     body_emb_all: np.ndarray | None,
     cfg: Config,
+    drop_cols: list[str] | None = None,
 ) -> dict[str, Any]:
     tscv = TimeSeriesSplit(n_splits=cfg.model.cv_splits, gap=cfg.model.cv_gap)
     oof_true: list[np.ndarray] = []
     oof_pred: list[np.ndarray] = []
     tg_true: list[np.ndarray] = []
     tg_pred: list[np.ndarray] = []
+    dropped = set(drop_cols or [])
 
     for tr_idx, va_idx in tscv.split(train_val_df):
         tr_f = train_val_df.iloc[tr_idx]
@@ -254,6 +256,11 @@ def _eval_config(
             svd_components=cfg.model.svd_components,
             random_seed=cfg.model.random_seed,
         )
+        if dropped:
+            keep = [c for c in X_tr.columns if c not in dropped]
+            X_tr = X_tr[keep]
+            X_va = X_va[keep]
+            num_cols = [c for c in num_cols if c not in dropped]
         sw = None
         if half_life_days is not None or use_source_weights:
             ref = pd.Timestamp(va_f["published_at"].min())
@@ -289,6 +296,11 @@ def _eval_config(
         svd_components=cfg.model.svd_components,
         random_seed=cfg.model.random_seed,
     )
+    if dropped:
+        keep = [c for c in X_tr_all.columns if c not in dropped]
+        X_tr_all = X_tr_all[keep]
+        X_te = X_te[keep]
+        num_cols = [c for c in num_cols if c not in dropped]
     sw_all = None
     if half_life_days is not None or use_source_weights:
         sw_all = compute_sample_weights(
@@ -320,6 +332,7 @@ def _eval_config(
         "test_spearman": te_m["spearman"],
         "test_mae": te_m["mae"],
         "test_top33": te_m["top33_hit"],
+        "_drop_cols": list(dropped),
         "_oof_resid": all_t - all_p,
         "_oof_pred": all_p,
         "_oof_true": all_t,
@@ -350,20 +363,27 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     train_val_pos = np.arange(0, split_idx)
     test_pos = np.arange(split_idx, n_total)
 
+    # Compute CV-only feature pruning list using the last TG-era CV validation fold (NEVER touches test_df!)
+    cv_drop_cols = _cv_prune_features(train_val_df, hook_emb_all, body_emb_all, train_val_pos, cfg)
+    print(f"[train] CV-only pruned features ({len(cv_drop_cols)}): {cv_drop_cols}")
+
     specs: list[dict[str, Any]] = [
         # Naive baseline
-        {"exp_id": "v2.0_naive", "model_name": "naive", "feature_set": "v1", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
+        {"exp_id": "v2.0_naive", "model_name": "naive", "feature_set": "v1", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False, "drop_cols": None},
         # v2.0 clean data + v1 features + TF-IDF SVD
-        {"exp_id": "v2.0_clean_base_lgb", "model_name": "lightgbm", "feature_set": "v1", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
+        {"exp_id": "v2.0_clean_base_lgb", "model_name": "lightgbm", "feature_set": "v1", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False, "drop_cols": None},
         # v2.1 pruned smooth time + Hook/Body features (uniform weights)
-        {"exp_id": "v2.1_pruned_cb_huber", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
-        {"exp_id": "v2.1_pruned_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
+        {"exp_id": "v2.1_pruned_cb_huber", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False, "drop_cols": None},
+        {"exp_id": "v2.1_pruned_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False, "drop_cols": None},
         # v2.2 gentle drift + boilerplate downweighting
-        {"exp_id": "v2.2_gentle_w_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": False, "half_life_days": 365.0, "use_source_weights": True},
-        {"exp_id": "v2.2_gentle_w_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": False, "half_life_days": 365.0, "use_source_weights": True},
+        {"exp_id": "v2.2_gentle_w_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": False, "half_life_days": 365.0, "use_source_weights": True, "drop_cols": None},
+        {"exp_id": "v2.2_gentle_w_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": False, "half_life_days": 365.0, "use_source_weights": True, "drop_cols": None},
         # v2.3 unsupervised dense embeddings (PCA(4) + kNN novelty_distance — ZERO target leakage)
-        {"exp_id": "v2.3_unsup_emb_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False},
-        {"exp_id": "v2.3_unsup_emb_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False},
+        {"exp_id": "v2.3_unsup_emb_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": None},
+        {"exp_id": "v2.3_unsup_emb_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": None},
+        # v2.4 CV-only pruned numeric features + unsupervised embeddings (never peeking at test_df)
+        {"exp_id": "v2.4_cv_pruned_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": cv_drop_cols},
+        {"exp_id": "v2.4_cv_pruned_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": cv_drop_cols},
     ]
 
     results: list[dict[str, Any]] = []
@@ -399,6 +419,7 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     use_emb: bool = bool(best["dense_emb"])
     hl: float | None = float(best["half_life"]) if best["half_life"] > 0 else None
     use_sw: bool = bool(best["source_weights"])
+    best_drop_cols: list[str] = list(best.get("_drop_cols", []))
 
     # Calibration stats from OOF residuals for Top-33% hit probability
     resid = best["_oof_resid"]
@@ -415,6 +436,7 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     shap_top, perm_audit = _compute_test_shap_and_perm(
         best_name, train_val_df, test_df, train_val_pos, test_pos,
         use_emb, hl, use_sw, hook_emb_all, body_emb_all, cfg,
+        drop_cols=best_drop_cols,
     )
 
     # Fit final production bundle on ALL mature labeled posts (zero raw texts saved!)
@@ -435,6 +457,10 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     else:
         X_full = full_tab
         num_cols = list(NUMERIC_FEATURES)
+    if best_drop_cols:
+        dropped_set = set(best_drop_cols)
+        X_full = X_full[[c for c in X_full.columns if c not in dropped_set]]
+        num_cols = [c for c in num_cols if c not in dropped_set]
     cat_cols = list(CATEGORICAL_FEATURES)
     y_full = df["y"].to_numpy(dtype=float)
     sw_full = compute_sample_weights(
@@ -580,6 +606,52 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     }
 
 
+def _cv_prune_features(
+    train_val_df: pd.DataFrame,
+    hook_emb_all: np.ndarray,
+    body_emb_all: np.ndarray,
+    train_val_pos: np.ndarray,
+    cfg: Config,
+    n_repeats: int = 8,
+) -> list[str]:
+    """Identify numeric features with negative Permutation Importance strictly on the last CV fold."""
+    tscv = TimeSeriesSplit(n_splits=cfg.model.cv_splits, gap=cfg.model.cv_gap)
+    splits = list(tscv.split(train_val_df))
+    tr_idx, va_idx = splits[-1]
+    tr_f, va_f = train_val_df.iloc[tr_idx], train_val_df.iloc[va_idx]
+    tr_p, va_p = train_val_pos[tr_idx], train_val_pos[va_idx]
+
+    X_tr, X_va, cat_cols, num_cols = _build_matrices(
+        tr_f, va_f, "v2", True, hook_emb_all, body_emb_all,
+        tr_p, va_p, cfg.model.svd_components, cfg.model.random_seed,
+    )
+    y_tr = tr_f["y"].to_numpy(dtype=float)
+    y_va = va_f["y"].to_numpy(dtype=float)
+    X_tr_l, X_va_l = X_tr.copy(), X_va.copy()
+    for col in cat_cols:
+        cats = sorted(set(X_tr_l[col].astype(str)) | set(X_va_l[col].astype(str)))
+        X_tr_l[col] = pd.Categorical(X_tr_l[col].astype(str), categories=cats)
+        X_va_l[col] = pd.Categorical(X_va_l[col].astype(str), categories=cats)
+
+    model = _make_model("lightgbm", cfg.model.random_seed, cat_cols, num_cols)
+    model.fit(X_tr_l, y_tr)
+    base_sp = compute_metrics(y_va, np.asarray(model.predict(X_va_l), dtype=float))["spearman"]
+
+    rng = np.random.default_rng(cfg.model.random_seed)
+    drop: list[str] = []
+    for col in num_cols:
+        if col.startswith("emb_pca_") or col == "novelty_distance":
+            continue
+        shuf_sps = []
+        for _ in range(n_repeats):
+            Xp = X_va_l.copy()
+            Xp[col] = X_va_l[col].iloc[rng.permutation(len(Xp))].to_numpy()
+            shuf_sps.append(compute_metrics(y_va, np.asarray(model.predict(Xp), dtype=float))["spearman"])
+        if float(base_sp - np.mean(shuf_sps)) < -0.005:
+            drop.append(col)
+    return drop
+
+
 def _compute_test_shap_and_perm(
     model_name: str,
     train_val_df: pd.DataFrame,
@@ -593,6 +665,7 @@ def _compute_test_shap_and_perm(
     body_emb_all: np.ndarray,
     cfg: Config,
     n_repeats: int = 10,
+    drop_cols: list[str] | None = None,
 ) -> tuple[list[tuple[str, str, float]], list[dict[str, Any]]]:
     import shap
 
@@ -600,6 +673,12 @@ def _compute_test_shap_and_perm(
         train_val_df, test_df, "v2", use_emb, hook_emb_all, body_emb_all,
         tr_pos, te_pos, cfg.model.svd_components, cfg.model.random_seed,
     )
+    if drop_cols:
+        dropped = set(drop_cols)
+        keep = [c for c in X_tr.columns if c not in dropped]
+        X_tr = X_tr[keep]
+        X_te = X_te[keep]
+        num_cols = [c for c in num_cols if c not in dropped]
     y_te = test_df["y"].to_numpy(dtype=float)
     sw = compute_sample_weights(
         train_val_df, pd.Timestamp(test_df["published_at"].min()), hl, use_sw

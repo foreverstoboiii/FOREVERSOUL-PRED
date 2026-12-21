@@ -23,6 +23,7 @@ _NEGATION_RE = re.compile(
 )
 _LIST_RE = re.compile(r"(?:^|\n)\s*(?:\d+[.)]|\[\d+\]|[-•—])\s+", flags=re.MULTILINE)
 _LETTER_RE = re.compile(r"[^\W\d_]", flags=re.UNICODE)
+_WORD_TOKEN_RE = re.compile(r"[а-яА-ЯёЁa-zA-Z0-9]+")
 
 # Legacy v1 feature schema (kept for clean v2.0 baseline comparison in experiment log)
 V1_CATEGORICAL_FEATURES = ["media_type", "text_source", "tg_kind"]
@@ -289,9 +290,9 @@ def extract_tabular_features(
     out["n_slides"] = pd.to_numeric(_col(df, "n_slides", 0), errors="coerce").fillna(0).astype(float)
     out["has_author_quote"] = pd.to_numeric(_col(df, "has_author_quote", 0), errors="coerce").fillna(0).astype(int)
 
-    # Hook features
+    # Hook features (alphanumeric words only — standalone dots/dashes never skew length)
     out["hook_len"] = hook_s.str.len().astype(float)
-    out["hook_word_count"] = hook_s.str.split().map(len).astype(float)
+    out["hook_word_count"] = hook_s.map(lambda s: float(len(_WORD_TOKEN_RE.findall(s))))
     out["hook_caps_ratio"] = hook_s.map(_caps_ratio).astype(float)
     out["hook_has_question"] = hook_s.str.contains(r"\?", regex=True).astype(int)
     out["hook_has_ellipsis"] = hook_s.str.contains(r"\.\.\.|…", regex=True).astype(int)
@@ -301,7 +302,7 @@ def extract_tabular_features(
 
     # Body & overall style features
     out["body_len"] = body_s.str.len().astype(float)
-    words = post_texts.str.split()
+    words = post_texts.map(_WORD_TOKEN_RE.findall)
     wc = words.map(len).astype(float)
     wc_safe = np.maximum(1.0, wc)
     out["word_count"] = wc
