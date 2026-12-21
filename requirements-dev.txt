@@ -1,6 +1,9 @@
-# Full local development, OCR, ingestion, and test dependencies
+# Full local development, OCR, ingestion, legacy UI, and tests
 -r requirements.txt
 pyarrow>=15.0
 easyocr>=1.7
 pillow>=10.0
 pytest>=8.0
+httpx>=0.27
+streamlit>=1.40
+altair>=5.0

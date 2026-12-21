@@ -190,6 +190,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_pred.add_argument("--caption", default="", help="Optional caption")
     p_pred.add_argument("--duration", dest="duration_s", type=float, default=0.0, help="Reel duration in seconds")
     p_pred.add_argument("--json", dest="as_json", action="store_true", help="Output JSON for LLM/scripts")
+
+    p_serve = sub.add_parser("serve", help="Run Reach Studio FastAPI web UI locally")
+    p_serve.add_argument("--host", default="127.0.0.1")
+    p_serve.add_argument("--port", type=int, default=7860)
     return parser
 
 
@@ -214,5 +218,10 @@ def main(argv: list[str] | None = None) -> int:
             duration_s=args.duration_s,
             as_json=args.as_json,
         )
+    if args.command == "serve":
+        import uvicorn
+
+        uvicorn.run("fsp.web.server:app", host=args.host, port=args.port, reload=False)
+        return 0
     parser.error(f"Unknown command: {args.command}")
     return 2

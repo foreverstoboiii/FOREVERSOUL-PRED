@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Reach Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #111110;
+    --surface: #181715;
+    --surface-2: #1f1e1b;
+    --ink: #eeece6;
+    --muted: #8c887f;
+    --line: rgba(238, 236, 230, 0.09);
+    --line-strong: rgba(238, 236, 230, 0.18);
+    --pos: #5ea37f;
+    --pos-soft: rgba(94, 163, 127, 0.14);
+    --neg: #d96b62;
+    --neg-soft: rgba(217, 107, 98, 0.14);
+    --amber: #e2b46b;
+    --amber-soft: rgba(226, 180, 107, 0.14);
+    --btn-bg: #eeece6;
+    --btn-fg: #111110;
+  }
+  [data-theme="light"] {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-2: #f0ede6;
+    --ink: #1a1917;
+    --muted: #6c685f;
+    --line: rgba(26, 25, 23, 0.09);
+    --line-strong: rgba(26, 25, 23, 0.18);
+    --pos: #2d6a4f;
+    --pos-soft: rgba(45, 106, 79, 0.10);
+    --neg: #b5473c;
+    --neg-soft: rgba(181, 71, 60, 0.10);
+    --amber: #8f5e16;
+    --amber-soft: rgba(143, 94, 22, 0.10);
+    --btn-bg: #1a1917;
+    --btn-fg: #f7f5f0;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    height: 100%;
+  }
+
+  /* Top bar */
+  .topbar {
+    height: 52px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .brand-name {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.5rem;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+  .brand-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .nav-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 16px 0;
+    cursor: pointer;
+    border-bottom: 1.5px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .nav-btn:hover { color: var(--ink); }
+  .nav-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .theme-btn {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.85rem;
+    display: grid;
+    place-items: center;
+  }
+  .theme-btn:hover { color: var(--ink); border-color: var(--line-strong); }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Split-screen Studio (ZERO SCROLL on desktop) */
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(340px, 43%) minmax(400px, 57%);
+    height: calc(100vh - 52px);
+    overflow: hidden;
+  }
+  .pane-left {
+    display: flex;
+    flex-direction: column;
+    padding: 20px 24px;
+    border-right: 1px solid var(--line);
+    gap: 14px;
+    height: 100%;
+    overflow-y: auto;
+  }
+  .pane-right {
+    padding: 20px 28px 28px 28px;
+    height: 100%;
+    overflow-y: auto;
+  }
+
+  .field-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .editor-wrap {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
+  }
+  textarea {
+    width: 100%;
+    flex: 1 1 auto;
+    resize: none;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 14px 15px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.93rem;
+    line-height: 1.55;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea:focus, input:focus { border-color: var(--line-strong); }
+  textarea.small-ta { min-height: 62px; flex: 0 0 auto; font-size: 0.86rem; }
+
+  .controls-row {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 0.78fr;
+    gap: 10px;
+    align-items: end;
+  }
+  .pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .pill {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 7px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .pill.active { background: var(--surface-2); color: var(--ink); }
+
+  input[type="date"], input[type="time"], input[type="number"] {
+    width: 100%;
+    height: 36px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0 9px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    outline: none;
+  }
+  details.extra summary {
+    cursor: pointer;
+    font-size: 0.8rem;
+    color: var(--muted);
+    user-select: none;
+    padding: 2px 0;
+  }
+  details.extra summary:hover { color: var(--ink); }
+  .extra-grid { display: grid; gap: 8px; margin-top: 8px; }
+
+  .submit-btn {
+    width: 100%;
+    height: 42px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    border: none;
+    border-radius: 6px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:disabled { opacity: 0.45; cursor: wait; }
+  .hint-key {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* Empty state */
+  .empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 440px;
+    gap: 12px;
+  }
+  .empty h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 2.2rem;
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.08;
+  }
+  .empty p { margin: 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
+  .ghost-btn {
+    background: none;
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    padding: 7px 14px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .ghost-btn:hover { background: var(--surface); }
+
+  /* Result Hero */
+  .hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .hero-left { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .hero-mult {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 3.4rem;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .hero-meta { display: flex; flex-direction: column; gap: 5px; }
+  .hero-verdict { font-size: 1.02rem; font-weight: 500; }
+  .ood-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    color: var(--muted);
+    width: fit-content;
+  }
+  .ood-pill.high { color: var(--neg); border-color: var(--neg); background: var(--neg-soft); }
+  .ood-pill.medium { color: var(--amber); border-color: var(--amber); background: var(--amber-soft); }
+  .tone-pos { color: var(--pos); }
+  .tone-neg { color: var(--neg); }
+  .tone-neu { color: var(--muted); }
+
+  .hero-stats {
+    display: flex;
+    gap: 20px;
+  }
+  .hstat-k { font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; }
+  .hstat-v { font-family: 'JetBrains Mono', monospace; font-size: 0.95rem; font-weight: 500; }
+
+  .ood-banner {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .ood-banner.high { background: var(--neg-soft); color: var(--neg); border: 1px solid rgba(217,107,98,0.28); }
+  .ood-banner.medium { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(226,180,107,0.28); }
+
+  /* SHAP Interactive Rows */
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 18px 0 8px 0;
+  }
+  .sec-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sec-hint { font-size: 0.72rem; color: var(--muted); }
+
+  .shap-row {
+    border-bottom: 1px solid var(--line);
+    padding: 7px 0;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .shap-row:hover { background: var(--surface); margin: 0 -8px; padding: 7px 8px; border-radius: 4px; }
+  .shap-main {
+    display: grid;
+    grid-template-columns: 165px 1fr 56px;
+    align-items: center;
+    gap: 12px;
+  }
+  .shap-name {
+    font-size: 0.84rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .shap-caret { color: var(--muted); font-size: 0.68rem; transition: transform 0.15s; }
+  .shap-row.open .shap-caret { transform: rotate(90deg); }
+  .shap-track {
+    position: relative;
+    height: 10px;
+    background: transparent;
+  }
+  .shap-zero {
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .shap-bar {
+    position: absolute;
+    top: 1px;
+    height: 8px;
+    border-radius: 2px;
+  }
+  .shap-bar.pos { background: var(--pos); }
+  .shap-bar.neg { background: var(--neg); }
+  .shap-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    text-align: right;
+    font-weight: 500;
+  }
+  .shap-details {
+    display: none;
+    margin: 7px 0 2px 14px;
+    padding: 6px 0 2px 12px;
+    border-left: 1px solid var(--line-strong);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .shap-row.open .shap-details { display: block; }
+  .sub-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 2.5px 0;
+  }
+  .sub-val { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; }
+
+  /* Tips + LLM Brief */
+  .tips-list { margin: 0; padding: 0; list-style: none; }
+  .tips-list li {
+    padding: 5px 0;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  .tips-list li:last-child { border-bottom: none; }
+  .llm-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    align-items: center;
+  }
+  .copy-btn {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--surface-2); }
+  .brief-pre {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    color: var(--muted);
+  }
+  .brief-pre.open { display: block; }
+
+  /* Analytics Tab */
+  .audit-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 24px 60px 24px;
+  }
+  .audit-head { margin-bottom: 22px; }
+  .audit-head h2 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 2.1rem;
+    font-weight: 400;
+    margin: 0 0 4px 0;
+  }
+  .audit-head p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+  .audit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 36px;
+  }
+  .panel { padding-top: 14px; border-top: 1px solid var(--line); }
+  .panel.full { grid-column: 1 / -1; }
+  .panel-k {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .panel h3 {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-size: 1.45rem;
+    font-weight: 400;
+    margin: 2px 0 4px 0;
+  }
+  .panel p { margin: 0 0 12px 0; font-size: 0.82rem; color: var(--muted); line-height: 1.48; }
+
+  table.perm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .perm-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-align: left;
+    padding: 6px 8px 8px 0;
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .perm-table td {
+    padding: 7px 8px 7px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .perm-num { font-family: 'JetBrains Mono', monospace; text-align: right; }
+  .badge-ok {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--pos);
+    background: var(--pos-soft);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .badge-noise {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .svg-chart { width: 100%; display: block; overflow: visible; }
+  .svg-lbl { fill: var(--muted); font-family: 'Inter', sans-serif; font-size: 11px; }
+  .svg-val { fill: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    .topbar { padding: 0 14px; }
+    .brand-tag { display: none; }
+    .nav { gap: 14px; }
+    .studio {
+      grid-template-columns: 1fr;
+      height: auto;
+      overflow: visible;
+    }
+    .pane-left {
+      border-right: none;
+      border-bottom: 1px solid var(--line);
+      padding: 16px 14px;
+      height: auto;
+    }
+    .editor-wrap { min-height: 170px; }
+    .pane-right { padding: 18px 14px 40px 14px; height: auto; }
+    .controls-row { grid-template-columns: 1fr 1fr; }
+    .controls-row .format-group { grid-column: 1 / -1; }
+    .shap-main { grid-template-columns: 130px 1fr 50px; gap: 8px; }
+    .audit-grid { grid-template-columns: 1fr; }
+    .audit-wrap { padding: 16px 14px 40px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-name">Reach Studio</span>
+    <span class="brand-tag">ML Filter · v2.5</span>
+  </div>
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="studio">Студия</button>
+    <button class="nav-btn" data-tab="audit">Проверка модели</button>
+    <button class="theme-btn" id="themeBtn" title="Сменить тему">☀</button>
+  </nav>
+</header>
+
+<section id="view-studio" class="view active">
+  <div class="studio">
+    <div class="pane-left">
+      <div class="editor-wrap">
+        <div class="field-label">
+          <span>Текст поста / слайдов</span>
+          <span id="charCount">0 симв.</span>
+        </div>
+        <textarea id="draftText" placeholder="[HOOK]&#10;Ты не устал от людей.&#10;Ты устал притворяться.&#10;&#10;[1]&#10;Каждый день ты надеваешь маску...&#10;&#10;[FINAL]&#10;Сними её."></textarea>
+      </div>
+
+      <div class="controls-row">
+        <div class="format-group">
+          <div class="field-label"><span>Формат</span></div>
+          <div class="pills" id="formatPills">
+            <button type="button" class="pill active" data-val="carousel">Карусель</button>
+            <button type="button" class="pill" data-val="reel">Reels</button>
+            <button type="button" class="pill" data-val="image">Фото</button>
+          </div>
+        </div>
+        <div>
+          <div class="field-label"><span>Дата</span></div>
+          <input type="date" id="pubDate" />
+        </div>
+        <div>
+          <div class="field-label"><span>Время</span></div>
+          <input type="time" id="pubTime" value="21:00" />
+        </div>
+      </div>
+
+      <details class="extra">
+        <summary>Подпись и длительность (необязательно)</summary>
+        <div class="extra-grid">
+          <textarea id="captionText" class="small-ta" placeholder="Подпись (caption) и #хэштеги"></textarea>
+          <div>
+            <div class="field-label"><span>Длительность Reels (сек.)</span></div>
+            <input type="number" id="durationS" min="0" max="600" step="1" value="0" />
+          </div>
+        </div>
+      </details>
+
+      <button class="submit-btn" id="submitBtn">Оценить черновик</button>
+      <div class="hint-key">Ctrl + Enter для быстрой оценки</div>
+    </div>
+
+    <div class="pane-right" id="resultPane">
+      <div class="empty">
+        <h2>Холодный фильтр<br/>до публикации.</h2>
+        <p>Вставь черновик слева — модель оценит его относительно текущей нормы канала, покажет, какие группы факторов тянут вверх или вниз, и проверит новизну темы (OOD).</p>
+        <button class="ghost-btn" id="sampleBtn">Вставить пример</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="view-audit" class="view">
+  <div class="audit-wrap">
+    <div class="audit-head">
+      <h2>Проверка модели</h2>
+      <p id="auditMeta">Загрузка обезличенной аналитики…</p>
+    </div>
+    <div class="audit-grid" id="auditGrid"></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  const $ = (sel) => document.querySelector(sel);
+  let mediaType = "carousel";
+  let lastBrief = "";
+  let analyticsLoaded = false;
+
+  // Default date = tomorrow
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  $("#pubDate").value = d.toISOString().slice(0, 10);
+
+  // Theme toggle
+  const savedTheme = localStorage.getItem("rs-theme") || "dark";
+  document.documentElement.dataset.theme = savedTheme;
+  $("#themeBtn").textContent = savedTheme === "dark" ? "☀" : "☾";
+  $("#themeBtn").addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("rs-theme", next);
+    $("#themeBtn").textContent = next === "dark" ? "☀" : "☾";
+  });
+
+  // Tabs
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      $("#view-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "audit" && !analyticsLoaded) loadAnalytics();
+    });
+  });
+
+  // Format pills
+  document.querySelectorAll("#formatPills .pill").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.querySelectorAll("#formatPills .pill").forEach((x) => x.classList.remove("active"));
+      p.classList.add("active");
+      mediaType = p.dataset.val;
+    });
+  });
+
+  // Char counter
+  $("#draftText").addEventListener("input", (e) => {
+    $("#charCount").textContent = `${e.target.value.length} симв.`;
+  });
+
+  // Sample button
+  $("#sampleBtn").addEventListener("click", () => {
+    $("#draftText").value =
+      "[HOOK]\nТы не устал от людей.\nТы устал притворяться.\n\n[1]\nМы годами учимся быть удобными — кивать, соглашаться, сглаживать углы.\n\n[FINAL]\nПопробуй завтра сказать «нет» и ничего не объяснять.";
+    $("#charCount").textContent = `${$("#draftText").value.length} симв.`;
+    runPredict();
+  });
+
+  // Submit & Ctrl+Enter
+  $("#submitBtn").addEventListener("click", runPredict);
+  $("#draftText").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") runPredict();
+  });
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  async function runPredict() {
+    const text = $("#draftText").value.trim();
+    if (!text) return;
+    const btn = $("#submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Считаю…";
+    try {
+      const resp = await fetch("/api/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text,
+          media_type: mediaType,
+          publish_dt: `${$("#pubDate").value} ${$("#pubTime").value || "21:00"}`,
+          caption: $("#captionText").value || "",
+          duration_s: parseFloat($("#durationS").value || "0") || 0,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.detail || "Ошибка сервера");
+      renderResult(data);
+    } catch (err) {
+      $("#resultPane").innerHTML = `<div class="ood-banner high">${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Оценить черновик";
+    }
+  }
+
+  function renderResult(r) {
+    lastBrief = r.llm_brief || "";
+    const tone = r.verdict_level === "strong" ? "tone-pos" : (r.verdict_level === "weak" ? "tone-neg" : "tone-neu");
+    const nov = r.novelty || { level: "low", label_ru: "Знакомый формат", distance: 0 };
+    const reachStr = `~${Number(r.est_reach).toLocaleString("ru-RU")}`;
+    const factors = [...(r.top_positive || []), ...(r.top_negative || [])];
+    const maxAbs = Math.max(10, ...factors.map((f) => Math.abs(f.pct_impact)));
+
+    const rowsHtml = factors.map((f) => {
+      const isPos = f.pct_impact >= 0;
+      const w = Math.min(48, (Math.abs(f.pct_impact) / maxAbs) * 48);
+      const left = isPos ? 50 : 50 - w;
+      const dets = (f.details || []).map((d) =>
+        `<div class="sub-item"><span>${esc(d.label)} <span class="sub-val">(${esc(d.value)})</span></span><span class="sub-val ${d.pct_impact >= 0 ? "tone-pos" : "tone-neg"}">${d.pct_impact >= 0 ? "+" : ""}${d.pct_impact.toFixed(1)}%</span></div>`
+      ).join("");
+      return `
+        <div class="shap-row" onclick="this.classList.toggle('open')">
+          <div class="shap-main">
+            <div class="shap-name"><span class="shap-caret">▸</span><span>${esc(f.label)}</span></div>
+            <div class="shap-track">
+              <div class="shap-zero"></div>
+              <div class="shap-bar ${isPos ? "pos" : "neg"}" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%"></div>
+            </div>
+            <div class="shap-pct ${isPos ? "tone-pos" : "tone-neg"}">${isPos ? "+" : ""}${f.pct_impact.toFixed(0)}%</div>
+          </div>
+          <div class="shap-details">${dets || '<div class="sub-item"><span>Суммарный эффект группы</span></div>'}</div>
+        </div>`;
+    }).join("");
+
+    const tipsHtml = (r.tips || []).map((t) => `<li>— ${esc(t)}</li>`).join("");
+    const oodWarn = nov.warning ? `<div class="ood-banner ${esc(nov.level)}">${esc(nov.warning)}</div>` : "";
+
+    $("#resultPane").innerHTML = `
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-mult ${tone}">×${r.multiplier.toFixed(2)}</div>
+          <div class="hero-meta">
+            <div class="hero-verdict ${tone}">${esc(r.verdict)} (${r.pct_vs_median >= 0 ? "+" : ""}${r.pct_vs_median.toFixed(0)}%)</div>
+            <span class="ood-pill ${esc(nov.level)}">${esc(nov.label_ru)} · d=${Number(nov.distance).toFixed(2)}</span>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div><div class="hstat-k">Топ-33%</div><div class="hstat-v">${Math.round(r.hit_prob_top33)}%</div></div>
+          <div><div class="hstat-k">Охват</div><div class="hstat-v">${reachStr}</div></div>
+          <div><div class="hstat-k">Коридор 70%</div><div class="hstat-v">×${r.mult_low.toFixed(2)}–${r.mult_high.toFixed(2)}</div></div>
+        </div>
+      </div>
+      ${oodWarn}
+      <div class="sec-head">
+        <span class="sec-title">Что двигает прогноз (SHAP)</span>
+        <span class="sec-hint">Нажми на строку для деталей</span>
+      </div>
+      <div>${rowsHtml}</div>
+      ${tipsHtml ? `<div class="sec-head"><span class="sec-title">Что докрутить</span></div><ul class="tips-list">${tipsHtml}</ul>` : ""}
+      <div class="llm-actions">
+        <button class="copy-btn" id="copyBriefBtn">Скопировать бриф для LLM</button>
+        <button class="ghost-btn" id="toggleBriefBtn">Показать текст брифа</button>
+      </div>
+      <pre class="brief-pre" id="briefPre">${esc(lastBrief)}</pre>
+    `;
+
+    $("#copyBriefBtn").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(lastBrief);
+      $("#copyBriefBtn").textContent = "Скопировано ✓";
+      setTimeout(() => { if ($("#copyBriefBtn")) $("#copyBriefBtn").textContent = "Скопировать бриф для LLM"; }, 1800);
+    });
+    $("#toggleBriefBtn").addEventListener("click", () => {
+      $("#briefPre").classList.toggle("open");
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Tab 2 — Model Audit & Data Visualization (Pure SVG)
+  // -------------------------------------------------------------------------
+  async function loadAnalytics() {
+    try {
+      const resp = await fetch("/api/analytics");
+      if (!resp.ok) throw new Error("Аналитика недоступна");
+      const a = await resp.json();
+      analyticsLoaded = true;
+      renderAnalytics(a);
+    } catch (err) {
+      $("#auditMeta").textContent = err.message;
+    }
+  }
+
+  function renderAnalytics(a) {
+    $("#auditMeta").textContent =
+      `Обезличенные агрегаты: ${a.n_mature} зрелых постов (${a.n_train_val} train/CV · ${a.n_test} будущий тест). Brier Score топ-33%: ${a.brier_test}. Сырые тексты не хранятся.`;
+
+    // 1. Permutation Importance vs SHAP table
+    const permRows = (a.perm_importance || []).map((r) => {
+      const works = r.delta_spearman > 0.002;
+      const badge = works ? `<span class="badge-ok">работает</span>` : `<span class="badge-noise">на грани шума</span>`;
+      return `<tr>
+        <td>${esc(r.label)}</td>
+        <td class="perm-num">${Number(r.mean_abs_shap).toFixed(4)}</td>
+        <td class="perm-num ${r.delta_spearman > 0 ? "tone-pos" : "tone-neg"}">${r.delta_spearman >= 0 ? "+" : ""}${Number(r.delta_spearman).toFixed(4)}</td>
+        <td style="text-align:right">${badge}</td>
+      </tr>`;
+    }).join("");
+
+    // 2. Experiments SVG
+    const exps = a.experiments || [];
+    const expSvgH = Math.max(180, exps.length * 32 + 24);
+    const expMax = Math.max(0.25, ...exps.map((e) => Math.max(Math.abs(e.tg_cv_spearman), Math.abs(e.test_spearman))));
+    const expBars = exps.map((e, i) => {
+      const y = i * 32 + 12;
+      const zeroX = 210;
+      const scale = 150 / expMax;
+      const cvW = Math.abs(e.tg_cv_spearman) * scale;
+      const teW = Math.abs(e.test_spearman) * scale;
+      return `
+        <text class="svg-lbl" x="0" y="${y + 11}">${esc(e.exp_id)}</text>
+        <rect x="${e.tg_cv_spearman >= 0 ? zeroX : zeroX - cvW}" y="${y}" width="${cvW}" height="8" rx="2" fill="#7d8c85" opacity="0.85"/>
+        <rect x="${e.test_spearman >= 0 ? zeroX : zeroX - teW}" y="${y + 10}" width="${teW}" height="8" rx="2" fill="var(--pos)"/>
+        <text class="svg-val" x="${Math.max(zeroX + teW, zeroX + cvW) + 8}" y="${y + 17}">${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(3)}</text>`;
+    }).join("");
+
+    // 3. Time slots SVG
+    const slots = a.time_slots || [];
+    const tsSvgH = Math.max(140, slots.length * 30 + 20);
+    const tsMax = Math.max(1.5, ...slots.map((s) => s.median_mult));
+    const tsBars = slots.map((s, i) => {
+      const y = i * 30 + 10;
+      const w = (s.median_mult / tsMax) * 230;
+      return `
+        <text class="svg-lbl" x="0" y="${y + 13}">${esc(s.label)} (n=${s.n})</text>
+        <rect x="135" y="${y + 2}" width="${w}" height="14" rx="2" fill="${s.median_mult >= 1 ? "var(--pos)" : "#7d8c85"}" opacity="0.85"/>
+        <text class="svg-val" x="${141 + w}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>`;
+    }).join("");
+    const oneX = 135 + (1.0 / tsMax) * 230;
+
+    // 4. Residual histogram SVG
+    const resids = a.oof_residuals || [];
+    const bins = 20, minR = -2.2, maxR = 2.8;
+    const bw = (maxR - minR) / bins;
+    const counts = new Array(bins).fill(0);
+    resids.forEach((v) => {
+      const idx = Math.max(0, Math.min(bins - 1, Math.floor((v - minR) / bw)));
+      counts[idx]++;
+    });
+    const maxC = Math.max(1, ...counts);
+    const xOf = (v) => 12 + ((v - minR) / (maxR - minR)) * 390;
+    const rBars = counts.map((c, i) => {
+      const h = (c / maxC) * 110;
+      return `<rect x="${(12 + (i / bins) * 390).toFixed(1)}" y="${(122 - h).toFixed(1)}" width="${(390 / bins - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#7d8c85" opacity="0.78"/>`;
+    }).join("");
+    const q15x = xOf(a.res_q15), q85x = xOf(a.res_q85);
+
+    $("#auditGrid").innerHTML = `
+      <div class="panel full">
+        <div class="panel-k">01 · Детектор лжи</div>
+        <h3>SHAP vs Permutation Importance на будущем тесте</h3>
+        <p>SHAP показывает, на что модель опиралась. Permutation Importance перемешивает один признак на тесте: если <code>ΔSpearman &gt; 0</code> — признак реально помогает; если около нуля или ниже — он работает на грани шума.</p>
+        <table class="perm-table">
+          <thead><tr><th>Признак</th><th style="text-align:right">Средний |SHAP|</th><th style="text-align:right">ΔSpearman</th><th style="text-align:right">Вердикт</th></tr></thead>
+          <tbody>${permRows || '<tr><td colspan="4">Нет данных</td></tr>'}</tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <div class="panel-k">02 · Валидация</div>
+        <h3>Эволюция качества (Spearman ρ)</h3>
+        <p>Серая полоса — <code>TG-era CV</code>, зелёная — будущий <code>Holdout Test</code>. В отличие от одного MAE, Spearman проверяет качество ранжирования.</p>
+        <svg class="svg-chart" viewBox="0 0 420 ${expSvgH}">
+          <line x1="210" y1="4" x2="210" y2="${expSvgH - 8}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+          ${expBars}
+        </svg>
+      </div>
+
+      <div class="panel">
+        <div class="panel-k">03 · Время суток</div>
+        <h3>Медиана охвата по слотам</h3>
+        <p>Грубые слоты вместо рваных отдельных часов: убирает переобучение и показывает устойчивый тренд к прайм-тайму относительно нормы <code>×1.0</code>.</p>
+        <svg class="svg-chart" viewBox="0 0 420 ${tsSvgH}">
+          <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+          ${tsBars}
+        </svg>
+      </div>
+
+      <div class="panel full">
+        <div class="panel-k">04 · Неопределённость</div>
+        <h3>Ошибки на кросс-валидации и коридор 70%</h3>
+        <p>Заштрихованная область — реальные 70% прошлых ошибок (<code>[${Number(a.res_q15).toFixed(2)}, ${Number(a.res_q85).toFixed(2)}]</code>). Именно она задаёт ширину честного коридора в прогнозе.</p>
+        <svg class="svg-chart" viewBox="0 0 420 144">
+          <rect x="${q15x.toFixed(1)}" y="6" width="${(q85x - q15x).toFixed(1)}" height="116" fill="var(--pos)" opacity="0.14"/>
+          ${rBars}
+          <text class="svg-lbl" x="${q15x.toFixed(1)}" y="138">${Number(a.res_q15).toFixed(2)}</text>
+          <text class="svg-lbl" x="${(q85x - 20).toFixed(1)}" y="138">${Number(a.res_q85).toFixed(2)}</text>
+        </svg>
+      </div>
+    `;
+  }
+})();
+</script>
+</body>
+</html>

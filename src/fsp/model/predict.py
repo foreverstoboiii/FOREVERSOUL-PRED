@@ -9,10 +9,38 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from fsp.features.builder import CATEGORICAL_FEATURES, extract_tabular_features
+from fsp.features.builder import CATEGORICAL_FEATURES, FEATURE_LABELS_RU, extract_tabular_features
 from fsp.features.embeddings import DEFAULT_MODEL_NAME, embed_texts
 from fsp.ingest.telegram import parse_narrative
 from fsp.text_utils import clean_whitespace, emphasis_count, split_hook_body, strip_hashtags
+
+_BINARY_DISPLAY = {
+    "is_prime_time",
+    "has_author_quote",
+    "hook_has_question",
+    "hook_has_ellipsis",
+    "hook_has_negation",
+    "hook_has_second_person",
+    "hook_has_first_person",
+    "has_ellipsis",
+    "has_list_structure",
+}
+_RATIO_PCT_DISPLAY = {"caps_ratio", "hook_caps_ratio", "first_person_ratio", "second_person_ratio", "negation_ratio"}
+
+
+def _fmt_subval(col: str, val: Any) -> str:
+    if col in _BINARY_DISPLAY:
+        return "да" if int(round(float(val))) == 1 else "нет"
+    if col in _RATIO_PCT_DISPLAY:
+        return f"{int(round(float(val) * 100))}%"
+    if col == "time_slot_ord":
+        return {0: "ночь 0–6", 1: "утро 7–12", 2: "день 13–17", 3: "вечер 18–21", 4: "поздний 22–23"}.get(
+            int(round(float(val))), str(val)
+        )
+    if isinstance(val, (float, np.floating)):
+        v = float(val)
+        return str(int(round(v))) if abs(v - round(v)) < 1e-6 else f"{v:.2f}"
+    return str(val)
 
 _GROUP_META: dict[str, tuple[str, str]] = {
     "hook": ("hook_group", "Хук (1-й слайд)"),
@@ -166,17 +194,18 @@ def predict_draft(
     caption: str = "",
     duration_s: float = 0.0,
     bundle_path: str | Path = "models/model_bundle.joblib",
+    bundle: dict[str, Any] | None = None,
     top_k: int = 5,
 ) -> dict[str, Any]:
-    """Predict relative reach multiplier, Top-33% hit prob, OOD novelty, grouped SHAP %, and LLM brief."""
+    """Predict relative reach multiplier, Top-33% hit prob, OOD novelty, grouped SHAP % + sub-details, and LLM brief."""
     import shap
 
-    bundle = joblib.load(bundle_path)
-    model = bundle["model"]
-    model_name: str = bundle["model_name"]
-    sem = bundle["semantic_extractor"]
-    emb_model_name: str = bundle.get("emb_model_name", DEFAULT_MODEL_NAME)
-    use_dense_emb: bool = bool(bundle.get("use_dense_emb", True))
+    b = bundle if bundle is not None else joblib.load(bundle_path)
+    model = b["model"]
+    model_name: str = b["model_name"]
+    sem = b["semantic_extractor"]
+    emb_model_name: str = b.get("emb_model_name", DEFAULT_MODEL_NAME)
+    use_dense_emb: bool = bool(b.get("use_dense_emb", True))
 
     ts = pd.to_datetime(publish_dt)
     draft_df, hook_text, body_text = _prepare_draft_frame(
@@ -189,7 +218,7 @@ def predict_draft(
     tab = extract_tabular_features(
         draft_df,
         is_inference=True,
-        default_posts_7d=bundle.get("recent_posts_7d", 5.0),
+        default_posts_7d=b.get("recent_posts_7d", 5.0),
         feature_set="v2",
     )
 
@@ -200,14 +229,14 @@ def predict_draft(
     novelty = sem.novelty_.classify(novelty_dist)
 
     if use_dense_emb:
-        X = pd.concat([tab, sem_feats], axis=1)[bundle["feature_columns"]]
+        X = pd.concat([tab, sem_feats], axis=1)[b["feature_columns"]]
     else:
-        X = tab[bundle["feature_columns"]]
+        X = tab[b["feature_columns"]]
 
     if model_name == "lightgbm":
         X_pred = X.copy()
         for col in CATEGORICAL_FEATURES:
-            cats = bundle["lgb_categories"].get(col, [])
+            cats = b["lgb_categories"].get(col, [])
             X_pred[col] = pd.Categorical(X_pred[col].astype(str), categories=cats)
     else:
         X_pred = X
@@ -215,27 +244,49 @@ def predict_draft(
     y_hat = float(np.asarray(model.predict(X_pred))[0])
     mult = float(np.exp(y_hat))
     pct_vs_median = (mult - 1.0) * 100.0
-    mult_low = float(np.exp(y_hat + bundle["res_q15"]))
-    mult_high = float(np.exp(y_hat + bundle["res_q85"]))
-    fmt_med = float(bundle["format_medians"].get(media_type, bundle["channel_median"]))
+    mult_low = float(np.exp(y_hat + b["res_q15"]))
+    mult_high = float(np.exp(y_hat + b["res_q85"]))
+    fmt_med = float(b["format_medians"].get(media_type, b["channel_median"]))
     est_reach = int(round(fmt_med * mult))
     verdict, verdict_level = _compute_verdict(mult)
 
-    top33_thr = float(bundle.get("top33_threshold", 0.35))
-    resid_std = float(bundle.get("resid_std", 0.85))
+    top33_thr = float(b.get("top33_threshold", 0.35))
+    resid_std = float(b.get("resid_std", 0.85))
     hit_prob_top33 = float(np.clip(norm.sf((top33_thr - y_hat) / resid_std) * 100.0, 1.0, 99.0))
 
-    # Grouped SHAP contributions (or zero fallback for Ridge)
+    # Grouped SHAP contributions + expandable sub-feature details
     group_sums: dict[str, float] = {key: 0.0 for key in _GROUP_META}
+    group_details: dict[str, list[dict[str, Any]]] = {key: [] for key in _GROUP_META}
     if model_name.startswith("catboost") or model_name == "lightgbm":
         explainer = shap.TreeExplainer(model)
         sv_row = np.asarray(explainer.shap_values(X_pred)).reshape(-1)
+        pca_sum = 0.0
         for col, sv_val in zip(X.columns, sv_row):
+            sv_f = float(sv_val)
             if col.startswith("emb_pca_"):
-                grp = "semantic"
-            else:
-                grp = _FEATURE_TO_GROUP.get(col, "style")
-            group_sums[grp] = group_sums.get(grp, 0.0) + float(sv_val)
+                group_sums["semantic"] += sv_f
+                pca_sum += sv_f
+                continue
+            grp = _FEATURE_TO_GROUP.get(col, "style")
+            group_sums[grp] = group_sums.get(grp, 0.0) + sv_f
+            if abs(sv_f) >= 0.002:
+                group_details[grp].append(
+                    {
+                        "feature": col,
+                        "label": FEATURE_LABELS_RU.get(col, col),
+                        "value": _fmt_subval(col, X.iloc[0][col]),
+                        "pct_impact": round((math.exp(sv_f) - 1.0) * 100.0, 1),
+                    }
+                )
+        if abs(pca_sum) >= 0.002:
+            group_details["semantic"].append(
+                {
+                    "feature": "emb_pca_group",
+                    "label": "Смысловой вектор (PCA)",
+                    "value": "4 оси",
+                    "pct_impact": round((math.exp(pca_sum) - 1.0) * 100.0, 1),
+                }
+            )
 
     factors: list[dict[str, Any]] = []
     for grp_key, sv_sum in group_sums.items():
@@ -243,6 +294,7 @@ def predict_draft(
             continue
         feat_id, label_ru = _GROUP_META[grp_key]
         disp_val = ts.strftime("%H:%M") if grp_key == "time" else (media_type if grp_key == "format" else "группа")
+        details = sorted(group_details[grp_key], key=lambda d: abs(d["pct_impact"]), reverse=True)[:5]
         factors.append(
             {
                 "feature": feat_id,
@@ -250,6 +302,7 @@ def predict_draft(
                 "value": disp_val,
                 "shap": sv_sum,
                 "pct_impact": (math.exp(sv_sum) - 1.0) * 100.0,
+                "details": details,
             }
         )
 
@@ -280,7 +333,7 @@ def predict_draft(
     )
 
     return {
-        "exp_id": bundle.get("exp_id", "v2"),
+        "exp_id": b.get("exp_id", "v2"),
         "model_name": model_name,
         "y_hat": y_hat,
         "multiplier": mult,

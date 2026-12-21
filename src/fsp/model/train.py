@@ -102,11 +102,11 @@ def _make_model(name: str, seed: int, cat_cols: list[str], num_cols: list[str]) 
         )
     if name == "catboost_huber":
         return CatBoostRegressor(
-            loss_function="Huber:delta=1.0",
-            depth=4,
-            l2_leaf_reg=15.0,
+            loss_function="Huber:delta=0.8",
+            depth=3,
+            l2_leaf_reg=25.0,
             learning_rate=0.03,
-            iterations=350,
+            iterations=300,
             random_seed=seed,
             verbose=0,
         )
@@ -390,9 +390,10 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     exp_csv = cfg.paths.reports_dir / "experiments.csv"
     exp_df.to_csv(exp_csv, index=False, encoding="utf-8")
 
-    # Select best non-naive v2 model by TG-era CV Spearman (tie-break by TG-CV MAE)
+    # Select best non-naive v2 model by composite (TG-era CV Spearman - 0.5 * TG-CV MAE)
+    # so calm, well-calibrated models win over noisy high-variance trees.
     candidates = [r for r in results if r["model"] != "naive" and r["feature_set"] == "v2"]
-    best = max(candidates, key=lambda r: (r["tg_cv_spearman"], -r["tg_cv_mae"]))
+    best = max(candidates, key=lambda r: (r["tg_cv_spearman"] - 0.5 * r["tg_cv_mae"]))
 
     best_name: str = best["model"]
     use_emb: bool = bool(best["dense_emb"])
@@ -410,8 +411,8 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     test_prob_top = norm.sf((top33_threshold - best["_test_pred"]) / resid_std)
     brier = float(brier_score_loss(test_true_top, np.clip(test_prob_top, 0.0, 1.0)))
 
-    # Global SHAP on held-out test set
-    shap_top = _compute_test_shap(
+    # Global SHAP + Holdout Permutation Importance on held-out test set
+    shap_top, perm_audit = _compute_test_shap_and_perm(
         best_name, train_val_df, test_df, train_val_pos, test_pos,
         use_emb, hl, use_sw, hook_emb_all, body_emb_all, cfg,
     )
@@ -524,6 +525,7 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
             {"feature": str(col), "label": str(label), "mean_abs_shap": round(float(val), 4)}
             for col, label, val in shap_top[:10]
         ],
+        "perm_importance": perm_audit,
         "oof_residuals": [round(float(x), 3) for x in resid.tolist()],
     }
 
@@ -578,7 +580,7 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     }
 
 
-def _compute_test_shap(
+def _compute_test_shap_and_perm(
     model_name: str,
     train_val_df: pd.DataFrame,
     test_df: pd.DataFrame,
@@ -590,13 +592,15 @@ def _compute_test_shap(
     hook_emb_all: np.ndarray,
     body_emb_all: np.ndarray,
     cfg: Config,
-) -> list[tuple[str, str, float]]:
+    n_repeats: int = 10,
+) -> tuple[list[tuple[str, str, float]], list[dict[str, Any]]]:
     import shap
 
     X_tr, X_te, cat_cols, num_cols = _build_matrices(
         train_val_df, test_df, "v2", use_emb, hook_emb_all, body_emb_all,
         tr_pos, te_pos, cfg.model.svd_components, cfg.model.random_seed,
     )
+    y_te = test_df["y"].to_numpy(dtype=float)
     sw = compute_sample_weights(
         train_val_df, pd.Timestamp(test_df["published_at"].min()), hl, use_sw
     ) if (hl is not None or use_sw) else None
@@ -604,30 +608,73 @@ def _compute_test_shap(
 
     if model_name.startswith("catboost"):
         model.fit(X_tr, train_val_df["y"].to_numpy(dtype=float), cat_features=cat_cols, sample_weight=sw)
-        sv = shap.TreeExplainer(model).shap_values(X_te)
+        X_te_eval = X_te.copy()
+        sv = shap.TreeExplainer(model).shap_values(X_te_eval)
     elif model_name == "lightgbm":
-        X_tr_l, X_te_l = X_tr.copy(), X_te.copy()
+        X_tr_l, X_te_eval = X_tr.copy(), X_te.copy()
         for col in cat_cols:
-            cats = sorted(set(X_tr_l[col].astype(str)) | set(X_te_l[col].astype(str)))
+            cats = sorted(set(X_tr_l[col].astype(str)) | set(X_te_eval[col].astype(str)))
             X_tr_l[col] = pd.Categorical(X_tr_l[col].astype(str), categories=cats)
-            X_te_l[col] = pd.Categorical(X_te_l[col].astype(str), categories=cats)
+            X_te_eval[col] = pd.Categorical(X_te_eval[col].astype(str), categories=cats)
         model.fit(X_tr_l, train_val_df["y"].to_numpy(dtype=float), sample_weight=sw)
-        sv = shap.TreeExplainer(model).shap_values(X_te_l)
+        sv = shap.TreeExplainer(model).shap_values(X_te_eval)
     else:
-        return []
+        return [], []
 
     mean_abs = np.abs(np.asarray(sv)).mean(axis=0)
-    items: list[tuple[str, str, float]] = []
+    shap_map: dict[str, float] = {}
+    pca_cols = [c for c in X_te_eval.columns if c.startswith("emb_pca_")]
     pca_sum = 0.0
-    for col, val in zip(X_te.columns, mean_abs):
-        if col.startswith("emb_pca_"):
+    for col, val in zip(X_te_eval.columns, mean_abs):
+        if col in pca_cols:
             pca_sum += float(val)
         else:
-            items.append((col, FEATURE_LABELS_RU.get(col, col), float(val)))
-    if pca_sum > 0:
-        items.append(("emb_pca_group", "Семантика текста (PCA)", pca_sum))
+            shap_map[col] = float(val)
+    if pca_cols and pca_sum > 0:
+        shap_map["emb_pca_group"] = pca_sum
+
+    items = [
+        (col, "Семантика текста (PCA)" if col == "emb_pca_group" else FEATURE_LABELS_RU.get(col, col), val)
+        for col, val in shap_map.items()
+    ]
     items.sort(key=lambda x: x[2], reverse=True)
-    return items[:12]
+
+    # Permutation Importance on held-out test set (truth audit vs SHAP!)
+    base_pred = np.asarray(model.predict(X_te_eval), dtype=float)
+    base_sp = compute_metrics(y_te, base_pred)["spearman"]
+    rng = np.random.default_rng(cfg.model.random_seed)
+
+    perm_groups: list[tuple[str, str, list[str]]] = []
+    if pca_cols:
+        perm_groups.append(("emb_pca_group", "Семантика текста (PCA)", pca_cols))
+    for col in X_te_eval.columns:
+        if col not in pca_cols:
+            perm_groups.append((col, FEATURE_LABELS_RU.get(col, col), [col]))
+
+    perm_rows: list[dict[str, Any]] = []
+    for key, label, cols in perm_groups:
+        shuf_sps: list[float] = []
+        for _ in range(n_repeats):
+            X_perm = X_te_eval.copy()
+            perm_idx = rng.permutation(len(X_perm))
+            for c in cols:
+                X_perm[c] = X_te_eval[c].iloc[perm_idx].to_numpy()
+                if isinstance(X_te_eval[c].dtype, pd.CategoricalDtype):
+                    X_perm[c] = pd.Categorical(X_perm[c], categories=X_te_eval[c].cat.categories)
+            p_pred = np.asarray(model.predict(X_perm), dtype=float)
+            shuf_sps.append(compute_metrics(y_te, p_pred)["spearman"])
+        delta_sp = float(base_sp - np.mean(shuf_sps))
+        perm_rows.append(
+            {
+                "feature": key,
+                "label": label,
+                "mean_abs_shap": round(shap_map.get(key, 0.0), 4),
+                "delta_spearman": round(delta_sp, 4),
+            }
+        )
+
+    perm_rows.sort(key=lambda r: r["mean_abs_shap"], reverse=True)
+    return items[:12], perm_rows[:12]
 
 
 def _write_model_report(

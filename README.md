@@ -1,67 +1,61 @@
-# Instagram Post Reach Predictor (v2)
+# Reach Studio — Instagram Post Reach Predictor (v2.5)
 
-End-to-end ML-пайплайн для прогнозирования относительного охвата (`reach`) постов в Instagram (карусели, Reels, фото), детекции новизны (OOD) и генерации брифов для LLM-редактора на основе **SHAP**.
+End-to-end ML-пайплайн и студийный веб-интерфейс (**FastAPI + Split-Screen UI**) для прогнозирования относительного охвата (`reach`) постов в Instagram, проверки весов модели (`SHAP` vs `Permutation Importance`), детекции новизны (`OOD`) и генерации брифов для LLM-редактора.
 
-> **Приватность:** сырые выгрузки (`data/`), локальный конфиг (`configs/config.yaml`), обученная модель (`models/`) и аудит сматчивания (`reports/match_report.md`) исключены через `.gitignore`. В репозитории — только код, шаблон конфига, тесты, инструкция по деплою на Hugging Face Spaces и агрегированный отчёт о метриках.
+> **Приватность:** сырые выгрузки (`data/`), локальный конфиг (`configs/config.yaml`), обученная модель (`models/`) и аудит сматчивания (`reports/match_report.md`) исключены через `.gitignore`.
 
 ---
 
-## Что улучшено в v2
+## Что внутри v2.5
 
-- **Чистый фундамент:** из текстов удалены буквальные теги движка (`HOOK`/`FINAL`/`[1]`), OCR-артефакты и шаблонные дубликаты (`is_boilerplate`). Все посты разделены на **Хук (1-й слайд)** и **Тело**.
-- **Сбалансированные признаки (без переобучения на часах):** сырые `hour_local`, `hour_sin/cos` и шумный `hours_since_prev_post` заменены на гладкий слот времени (`time_slot_ord`, `is_prime_time`) и раздельные стилевые признаки хука и тела.
-- **Unsupervised эмбеддинги (`fastembed`, ONNX):** `paraphrase-multilingual-MiniLM-L12-v2` + `PCA(4)` строго внутри каждого фолда — **без target-encoding утечки** и без тяжёлого PyTorch в инференсе.
-- **Детектор новизны (OOD):** k-NN косинусная дистанция до прошлых постов канала предупреждает, если черновик сильно выбивается из привычного стиля.
-- **Калиброванный шанс попасть в топ-33%** + **готовый бриф для LLM-редактора** в Streamlit и `--json` в CLI.
+- **Студийный UI без скролла на ПК (`Reach Studio`):**
+  - FastAPI + чистый нативный HTML/CSS/SVG-фронтенд (`src/fsp/web/static/index.html`) — без тяжёлого Streamlit, работает одинаково гладко на ПК (Split-Screen `100vh`) и на телефоне.
+  - Интерактивный график SHAP с раскрытием каждой группы до конкретных признаков и значений.
+  - Вкладка **«Проверка модели»**: **SHAP vs Permutation Importance** на отложенном тесте, эволюция `Spearman`, слоты времени суток и гистограмма ошибок (коридор 70%).
+- **Чистый ML-пайплайн без утечек:**
+  - Хронологический `TimeSeriesSplit(gap=5)` + будущий `Holdout Test` (20%).
+  - Относительный лог-таргет `log(reach / rolling_median_N)` строго через `shift(1)` по форматам.
+  - Раздельные признаки **Хук / Тело**, гладкий слот времени (`time_slot_ord`, `is_prime_time`), unsupervised эмбеддинги `paraphrase-multilingual-MiniLM-L12-v2` (`fastembed`, ONNX) + `PCA(4)` и k-NN `NoveltyDetector` (OOD).
+- **Мост ML → LLM:** копирование готового брифа в один клик и `--json` в CLI.
 
 ---
 
 ## Результаты (v2.0 → v2.3)
 
-Обучение / CV (`TimeSeriesSplit`, 5 фолдов, `gap=5`): `363` зрелых поста. Отложенный тест (будущие 20%): `91` пост.  
-Калибровка вероятности Top-33% (`v2.3_unsup_emb_lgb`, порог `y ≥ +0.28`): **Test Brier = `0.218`**.  
-Полный отчёт: [reports/model_report.md](reports/model_report.md).
-
 | Эксперимент | Модель | Emb | Half-life | TG-CV Sp | TG-CV MAE | Test Sp | Test MAE | Test Top-33% |
 | --- | --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `v2.0_naive` | `naive` | — | — | +0.000 | 0.719 | +0.000 | 0.645 | 43.3% |
 | `v2.0_clean_base_lgb` | `lightgbm` | — | — | +0.047 | 0.767 | +0.096 | 0.681 | 43.3% |
-| `v2.1_pruned_cb_huber` | `catboost_huber` | — | — | +0.034 | 0.731 | +0.050 | 0.652 | 33.3% |
 | `v2.1_pruned_lgb` | `lightgbm` | — | — | +0.088 | 0.737 | +0.135 | 0.653 | 43.3% |
 | `v2.2_gentle_w_lgb` | `lightgbm` | — | 365d | +0.045 | 0.749 | +0.043 | 0.674 | 33.3% |
-| `v2.2_gentle_w_cb` | `catboost_huber` | — | 365d | +0.031 | 0.731 | +0.066 | 0.665 | 33.3% |
 | **`v2.3_unsup_emb_lgb`** | `lightgbm` | ✓ | — | **+0.095** | 0.742 | **+0.167** | 0.654 | 36.7% |
-| `v2.3_unsup_emb_cb` | `catboost_huber` | ✓ | — | +0.083 | **0.723** | **+0.196** | **0.634** | 40.0% |
+| `v2.3_unsup_emb_cb` | `catboost_huber` | ✓ | — | +0.069 | **0.726** | +0.127 | **0.639** | 33.3% |
 
 ---
 
-## Быстрый старт
+## Запуск
 
-### Локальный запуск (инференс)
+### Локальный веб-интерфейс (Reach Studio)
 
 ```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate
-# Linux/macOS: source .venv/bin/activate
-
 pip install -r requirements.txt
 pip install -e .
-cp configs/config.example.yaml configs/config.yaml
-
-streamlit run app.py
+python -m fsp serve --port 7860
 ```
+
+Открыть в браузере: `http://127.0.0.1:7860`.
 
 ### CLI (включая JSON для LLM)
 
 ```bash
 python -m fsp predict \
-  --text "[HOOK]\nТекст первого слайда.\n[1]\nОсновная мысль.\n[FINAL]\nФинальный вывод." \
+  --text "[HOOK]\nТекст первого слайда.\n[FINAL]\nФинальный вывод." \
   --format carousel \
-  --datetime "2026-12-20 21:00" \
+  --datetime "2026-12-22 21:00" \
   --json
 ```
 
-### Разработка, OCR и переобучение
+### Тесты и переобучение
 
 ```bash
 pip install -r requirements-dev.txt
@@ -73,6 +67,6 @@ python -m fsp match
 python -m fsp train
 ```
 
-### Деплой на Hugging Face Spaces
+### Деплой на телефон (Hugging Face Spaces, Docker)
 
-Подробная инструкция: [docs/DEPLOY_HF_SPACES.md](docs/DEPLOY_HF_SPACES.md).
+Пошаговая инструкция простым языком: [docs/DEPLOY_HF_SPACES.md](docs/DEPLOY_HF_SPACES.md).

@@ -1,37 +1,32 @@
-# Деплой на Hugging Face Spaces (Streamlit)
+# Как бесплатно задеплоить Reach Studio на телефон (5 простых шагов)
 
-Проект подготовлен для бесплатного хостинга на Hugging Face Spaces без тяжёлых OCR/PyTorch зависимостей.
+Займёт около 5 минут. Команды в терминале не нужны — всё делается в браузере.
 
-## 1. Создайте Space
+### Шаг 1. Создай Space на Hugging Face
+1. Зайди на [huggingface.co/new-space](https://huggingface.co/new-space) (если нет аккаунта — зарегистрируйся бесплатно).
+2. Придумай имя, например `reach-studio`.
+3. Выбери **SDK: Docker** (шаблон **Blank**).
+4. Железо оставь **CPU basic · Free**.
+5. Нажми **Create Space**.
 
-1. Зайдите на [huggingface.co/new-space](https://huggingface.co/new-space).
-2. Выберите **SDK: Streamlit**, **Hardware: CPU basic (free)**.
-3. Укажите Visibility: **Public** или **Private**.
+### Шаг 2. Загрузи файлы проекта
+В созданном Space открой вкладку **Files** → **Add file** → **Upload files** и перетащи:
+- `Dockerfile`
+- `requirements.txt`
+- папку `src/`
+- папку `configs/` (только `config.example.yaml` — **НЕ** `config.yaml`!)
+- файл `models/model_bundle.joblib` (весит ~1.5 МБ, внутри **нет** твоих текстов и статистики)
 
-## 2. Залейте файлы
+Нажми **Commit changes to main**.
 
-Нужно загрузить:
-- `app.py` (точка входа в корне)
-- `requirements.txt` (только лёгкие зависимости для инференса)
-- `src/fsp/`
-- `configs/config.example.yaml`
-- `models/model_bundle.joblib` (обезличен: содержит только веса модели, центроиды и L2-нормированные векторы для OOD-детектора, **без сырых текстов и статистики**)
+### Шаг 3. Подожди сборку
+На странице Space появится статус `Building` → через 2–3 минуты сменится на **`Running`**.
 
-В README.md самого Space добавьте YAML-заголовок:
+### Шаг 4. Открой с телефона
+Скопируй ссылку вида `https://<твой-ник>-reach-studio.hf.space` и открой в браузере на телефоне.  
+Нажми **«Поделиться» → «На экран Домой»** (iOS / Android) — откроется как отдельное приложение без адресной строки.
 
-```yaml
----
-title: Instagram Post Reach Predictor
-emoji: "✦"
-colorFrom: gray
-colorTo: slate
-sdk: streamlit
-app_file: app.py
-pinned: false
----
-```
-
-## 3. Проверка
-
-После сборки (1–2 мин) Space откроет веб-интерфейс, готовый к оценке черновиков и генерации брифов для LLM-редактора.
-**Сырые данные (`data/`, `result.json`, CSV, `configs/config.yaml`) загружать не нужно.**
+### Что НЕ загружать (для приватности)
+- папку `data/` (сырые выгрузки CSV и `result.json`)
+- `configs/config.yaml` (локальные пути)
+- `reports/match_report.md` (примеры твоих постов)

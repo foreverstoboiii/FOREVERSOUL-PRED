@@ -1,6 +1,6 @@
-# Minimal inference-only dependencies for Hugging Face Spaces / Streamlit Cloud
-streamlit>=1.40
-altair>=5.0
+# Minimal inference-only dependencies for Hugging Face Spaces (Docker)
+fastapi>=0.115
+uvicorn>=0.30
 pandas>=2.2
 numpy>=1.26
 scipy>=1.11
