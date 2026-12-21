@@ -183,7 +183,8 @@
     background: var(--surface);
     border: none;
     box-shadow: var(--shadow-key);
-    color: var(--muted);
+    color: var(--ink);
+    opacity: 0.72;
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -191,9 +192,9 @@
     font-size: 0.82rem;
     display: grid;
     place-items: center;
-    transition: color 180ms var(--spring), background-color 180ms var(--spring), transform 140ms var(--spring);
+    transition: opacity 180ms var(--spring), background-color 180ms var(--spring), transform 140ms var(--spring);
   }
-  .theme-btn:hover { color: var(--ink); background: var(--surface-2); }
+  .theme-btn:hover { opacity: 1; background: var(--surface-2); }
   .theme-btn:active { transform: translateY(1px) scale(0.94); }
 
   /* Views */
@@ -468,7 +469,7 @@
     background: var(--amber);
   }
   .eval-btn.dirty .stale-dot { display: inline-block; }
-  .kbd { font-family: var(--mono); font-size: 0.65rem; opacity: 0.62; font-weight: 500; }
+  .kbd { font-family: var(--mono); font-size: 0.65rem; font-style: normal; opacity: 0.72; font-weight: 500; }
 
   /* Right Instrument Pane */
   .pane-right {
@@ -664,16 +665,17 @@
     border-radius: var(--radius-sm);
     cursor: pointer;
     display: grid;
-    grid-template-columns: 152px 1fr 50px;
+    grid-template-columns: 164px 1fr 48px;
     align-items: center;
     gap: 10px;
     text-align: left;
     transition: background-color 150ms ease, transform 130ms var(--spring);
   }
-  .shap-trigger.with-delta { grid-template-columns: 140px 1fr 48px 46px; }
+  .shap-trigger.with-delta { grid-template-columns: 154px 1fr 46px 42px; }
   .shap-trigger:hover { background: var(--surface-2); }
   .shap-trigger:active { transform: scale(0.99); }
-  .shap-name { font-size: 0.81rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .shap-name { font-size: 0.81rem; font-weight: 500; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .shap-name > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .shap-caret { color: var(--muted); font-size: 0.62rem; transition: transform 220ms var(--spring); display: inline-block; }
   .shap-item.open .shap-caret { transform: rotate(90deg); }
   .shap-track {
@@ -1133,7 +1135,7 @@
   function updateBackdrop(text) {
     const bd = $("#editorBackdrop");
     if (!bd) return;
-    const html = esc(text).replace(/^(\s*\[(?:HOOK|FINAL|\d+)\]\s*)$/gm, '<span class="tag-band">$1</span>');
+    const html = esc(text).replace(/^([ \t]*\[(?:HOOK|FINAL|\d+)\][ \t]*)$/gm, '<span class="tag-band">$1</span>');
     bd.innerHTML = html + (text.endsWith("\n") ? "\n" : "");
     const ta = $("#draftText");
     bd.scrollTop = ta.scrollTop;
@@ -1317,8 +1319,8 @@
       if (baseMap) {
         const diff = f.pct_impact - (baseMap[f.feature] ?? 0);
         const cls = diff > 0.4 ? "tone-pos" : (diff < -0.4 ? "tone-neg" : "tone-neu");
-        const txt = Math.abs(diff) < 0.4 ? ":" : `${diff >= 0 ? "+" : ""}${diff.toFixed(0)}%`;
-        deltaCell = `<span class="shap-delta ${cls}">${Math.abs(diff) < 0.4 ? "·" : txt}</span>`;
+        const txt = Math.abs(diff) < 0.4 ? "·" : `${diff >= 0 ? "+" : ""}${diff.toFixed(0)}%`;
+        deltaCell = `<span class="shap-delta ${cls}">${txt}</span>`;
       }
       return `
         <div class="shap-item" data-delay="${idx * 28}">
