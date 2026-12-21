@@ -750,6 +750,8 @@
     "v2.3_unsup_emb_cb": "Эмбеддинги · CatBoost",
     "v2.4_cv_pruned_lgb": "CV-отбор · LGB",
     "v2.4_cv_pruned_cb": "CV-отбор · CatBoost",
+    "v2.4_cv_pruned_ridge": "CV-отбор · Ridge",
+    "v2.5_blend_lgb_ridge": "Бленд · LGB + Ridge",
   };
 
   const d = new Date(); d.setDate(d.getDate() + 1);
@@ -860,6 +862,7 @@
     const nov = r.novelty || { level: "low", label_ru: "Знакомый формат", distance: 0 };
     const oodTip = `Новизна темы относительно прошлых постов (дистанция ${Number(nov.distance).toFixed(2)})`;
     const oodWarn = nov.level === "high" && nov.warning ? `<div class="ood-banner">${esc(nov.warning)}</div>` : "";
+    const inputWarn = r.input_warning ? `<div class="ood-banner" style="background:var(--amber-soft);color:var(--amber);border-color:rgba(226,180,107,0.28)">${esc(r.input_warning)}</div>` : "";
 
     // Spectrum Gauge SVG
     const xZero = multToX(1.0);
@@ -876,9 +879,11 @@
     const abBar = baselineA
       ? (() => {
           const dm = r.multiplier - baselineA.multiplier;
-          const dc = dm > 0.005 ? "tone-pos" : (dm < -0.005 ? "tone-neg" : "tone-neu");
+          const isDead = Math.abs(dm) < 0.04;
+          const dc = isDead ? "tone-neu" : (dm > 0 ? "tone-pos" : "tone-neg");
+          const deltaTxt = isDead ? "без значимых изменений" : `${dm >= 0 ? "+" : ""}${dm.toFixed(2)}`;
           return `<div class="ab-bar">
-            <span>База A: ×${baselineA.multiplier.toFixed(2)} → ×${r.multiplier.toFixed(2)} <span class="${dc}">(${dm >= 0 ? "+" : ""}${dm.toFixed(2)})</span></span>
+            <span>База A: ×${baselineA.multiplier.toFixed(2)} → ×${r.multiplier.toFixed(2)} <span class="${dc}">(${deltaTxt})</span></span>
             <button type="button" class="ab-reset" id="resetBaseBtn">Сбросить</button>
           </div>`;
         })()
@@ -944,6 +949,7 @@
           <text class="sp-lbl" x="368" y="49" text-anchor="end">Сильнее</text>
         </svg>
         ${oodWarn}
+        ${inputWarn}
       </div>
 
       <div class="card">
@@ -1111,12 +1117,14 @@
     const tsBars = slots.map((s, i) => {
       const y = i * 30 + 10;
       const w = (s.median_mult / tsMax) * 230;
+      const lbl = s.low_sample ? `${s.label} (${s.n} · мало данных)` : `${s.label} (${s.n})`;
+      const fill = s.low_sample ? "#5f5e5a" : (s.median_mult >= 1 ? "var(--pos)" : "#7d8c85");
       return `
-        <text class="svg-lbl" x="0" y="${y + 13}">${esc(s.label)} (${s.n})</text>
-        <rect x="135" y="${y + 2}" width="${w}" height="14" rx="2" fill="${s.median_mult >= 1 ? "var(--pos)" : "#7d8c85"}" opacity="0.85"/>
-        <text class="svg-val" x="${141 + w}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>`;
+        <text class="svg-lbl" x="0" y="${y + 13}">${esc(lbl)}</text>
+        <rect x="165" y="${y + 2}" width="${(w * 0.88).toFixed(1)}" height="14" rx="2" fill="${fill}" opacity="${s.low_sample ? "0.45" : "0.85"}"/>
+        <text class="svg-val" x="${(171 + w * 0.88).toFixed(1)}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>`;
     }).join("");
-    const oneX = 135 + (1.0 / tsMax) * 230;
+    const oneX = 165 + (1.0 / tsMax) * 230 * 0.88;
 
     const resids = a.oof_residuals || [];
     const bins = 20, minR = -2.2, maxR = 2.8;

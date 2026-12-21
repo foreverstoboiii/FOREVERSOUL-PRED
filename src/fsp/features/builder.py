@@ -290,9 +290,9 @@ def extract_tabular_features(
     out["n_slides"] = pd.to_numeric(_col(df, "n_slides", 0), errors="coerce").fillna(0).astype(float)
     out["has_author_quote"] = pd.to_numeric(_col(df, "has_author_quote", 0), errors="coerce").fillna(0).astype(int)
 
-    # Hook features (alphanumeric words only — standalone dots/dashes never skew length)
+    # Hook features (alphanumeric words only + winsorization)
     out["hook_len"] = hook_s.str.len().astype(float)
-    out["hook_word_count"] = hook_s.map(lambda s: float(len(_WORD_TOKEN_RE.findall(s))))
+    out["hook_word_count"] = np.clip(hook_s.map(lambda s: float(len(_WORD_TOKEN_RE.findall(s)))), 1.0, 60.0)
     out["hook_caps_ratio"] = hook_s.map(_caps_ratio).astype(float)
     out["hook_has_question"] = hook_s.str.contains(r"\?", regex=True).astype(int)
     out["hook_has_ellipsis"] = hook_s.str.contains(r"\.\.\.|…", regex=True).astype(int)
@@ -300,21 +300,25 @@ def extract_tabular_features(
     out["hook_has_second_person"] = hook_s.map(lambda s: int(bool(_SECOND_PERSON_RE.search(s))))
     out["hook_has_first_person"] = hook_s.map(lambda s: int(bool(_FIRST_PERSON_RE.search(s))))
 
-    # Body & overall style features
+    # Body & overall style features (winsorized identically for train & inference)
     out["body_len"] = body_s.str.len().astype(float)
     words = post_texts.map(_WORD_TOKEN_RE.findall)
-    wc = words.map(len).astype(float)
-    wc_safe = np.maximum(1.0, wc)
-    out["word_count"] = wc
-    out["avg_word_len"] = words.map(lambda ws: float(np.mean([len(w) for w in ws])) if ws else 0.0)
+    wc_raw = words.map(len).astype(float)
+    wc_safe = np.maximum(1.0, wc_raw)
+    out["word_count"] = np.clip(wc_raw, 1.0, 400.0)
+    out["avg_word_len"] = np.clip(
+        words.map(lambda ws: float(np.mean([len(w) for w in ws])) if ws else 0.0),
+        2.5,
+        9.5,
+    )
     out["line_count"] = raw_texts.map(
         lambda s: max(1, len([ln for ln in s.splitlines() if ln.strip()])) if s.strip() else 0
     ).astype(float)
     out["caps_ratio"] = post_texts.map(_caps_ratio).astype(float)
     if "emphasis_count_raw" in df.columns:
-        out["emphasis_count"] = pd.to_numeric(df["emphasis_count_raw"], errors="coerce").fillna(0).astype(float)
+        out["emphasis_count"] = np.clip(pd.to_numeric(df["emphasis_count_raw"], errors="coerce").fillna(0).astype(float), 0.0, 20.0)
     else:
-        out["emphasis_count"] = raw_texts.map(emphasis_count).astype(float)
+        out["emphasis_count"] = np.clip(raw_texts.map(emphasis_count).astype(float), 0.0, 20.0)
     out["has_ellipsis"] = post_texts.str.contains(r"\.\.\.|…", regex=True).astype(int)
     out["has_list_structure"] = raw_texts.map(lambda s: int(bool(_LIST_RE.search(s))))
 
@@ -326,7 +330,7 @@ def extract_tabular_features(
     out["negation_ratio"] = ng / wc_safe
 
     out["caption_len"] = captions.str.len().astype(float)
-    out["n_hashtags"] = pd.to_numeric(_col(df, "n_hashtags", 0), errors="coerce").fillna(0).astype(float)
+    out["n_hashtags"] = np.clip(pd.to_numeric(_col(df, "n_hashtags", 0), errors="coerce").fillna(0).astype(float), 0.0, 12.0)
 
     return out[CATEGORICAL_FEATURES + NUMERIC_FEATURES]
 

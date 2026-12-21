@@ -81,6 +81,25 @@ def compute_sample_weights(
 def _make_model(name: str, seed: int, cat_cols: list[str], num_cols: list[str]) -> Any:
     if name == "naive":
         return None
+    if name == "blend_lgb_ridge":
+        return {
+            "lgb": _make_model("lightgbm", seed, cat_cols, num_cols),
+            "ridge": Pipeline(
+                [
+                    (
+                        "pre",
+                        ColumnTransformer(
+                            transformers=[
+                                ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+                                ("num", StandardScaler(), num_cols),
+                            ],
+                            remainder="drop",
+                        ),
+                    ),
+                    ("reg", Ridge(alpha=100.0)),
+                ]
+            ),
+        }
     if name == "ridge":
         pre = ColumnTransformer(
             transformers=[
@@ -110,6 +129,18 @@ def _make_model(name: str, seed: int, cat_cols: list[str], num_cols: list[str]) 
             random_seed=seed,
             verbose=0,
         )
+    if name == "blend_lgb_ridge":
+        X_tr_lgb = X_tr.copy()
+        X_va_lgb = X_va.copy()
+        for col in cat_cols:
+            cats = sorted(set(X_tr_lgb[col].astype(str)) | set(X_va_lgb[col].astype(str)))
+            X_tr_lgb[col] = pd.Categorical(X_tr_lgb[col].astype(str), categories=cats)
+            X_va_lgb[col] = pd.Categorical(X_va_lgb[col].astype(str), categories=cats)
+        model["lgb"].fit(X_tr_lgb, y_tr, sample_weight=sample_weight)
+        model["ridge"].fit(X_tr, y_tr, reg__sample_weight=sample_weight)
+        p_lgb = np.asarray(model["lgb"].predict(X_va_lgb), dtype=float)
+        p_ridge = np.asarray(model["ridge"].predict(X_va), dtype=float)
+        return 0.5 * p_lgb + 0.5 * p_ridge
     if name == "lightgbm":
         return LGBMRegressor(
             max_depth=3,
@@ -139,6 +170,18 @@ def _fit_and_predict(
     if name.startswith("catboost"):
         model.fit(X_tr, y_tr, cat_features=cat_cols, sample_weight=sample_weight)
         return np.asarray(model.predict(X_va), dtype=float)
+    if name == "blend_lgb_ridge":
+        X_tr_lgb = X_tr.copy()
+        X_va_lgb = X_va.copy()
+        for col in cat_cols:
+            cats = sorted(set(X_tr_lgb[col].astype(str)) | set(X_va_lgb[col].astype(str)))
+            X_tr_lgb[col] = pd.Categorical(X_tr_lgb[col].astype(str), categories=cats)
+            X_va_lgb[col] = pd.Categorical(X_va_lgb[col].astype(str), categories=cats)
+        model["lgb"].fit(X_tr_lgb, y_tr, sample_weight=sample_weight)
+        model["ridge"].fit(X_tr, y_tr, reg__sample_weight=sample_weight)
+        p_lgb = np.asarray(model["lgb"].predict(X_va_lgb), dtype=float)
+        p_ridge = np.asarray(model["ridge"].predict(X_va), dtype=float)
+        return 0.5 * p_lgb + 0.5 * p_ridge
     if name == "lightgbm":
         X_tr_lgb = X_tr.copy()
         X_va_lgb = X_va.copy()
@@ -148,6 +191,25 @@ def _fit_and_predict(
             X_va_lgb[col] = pd.Categorical(X_va_lgb[col].astype(str), categories=cats)
         model.fit(X_tr_lgb, y_tr, sample_weight=sample_weight)
         return np.asarray(model.predict(X_va_lgb), dtype=float)
+    if name == "blend_lgb_ridge":
+        return {
+            "lgb": _make_model("lightgbm", seed, cat_cols, num_cols),
+            "ridge": Pipeline(
+                [
+                    (
+                        "pre",
+                        ColumnTransformer(
+                            transformers=[
+                                ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+                                ("num", StandardScaler(), num_cols),
+                            ],
+                            remainder="drop",
+                        ),
+                    ),
+                    ("reg", Ridge(alpha=100.0)),
+                ]
+            ),
+        }
     if name == "ridge":
         model.fit(X_tr, y_tr, reg__sample_weight=sample_weight)
         return np.asarray(model.predict(X_va), dtype=float)
@@ -384,6 +446,9 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
         # v2.4 CV-only pruned numeric features + unsupervised embeddings (never peeking at test_df)
         {"exp_id": "v2.4_cv_pruned_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": cv_drop_cols},
         {"exp_id": "v2.4_cv_pruned_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": cv_drop_cols},
+        {"exp_id": "v2.4_cv_pruned_ridge", "model_name": "ridge", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": cv_drop_cols},
+        # v2.5 regularized blend (LightGBM + Ridge) on CV-pruned features
+        {"exp_id": "v2.5_blend_lgb_ridge", "model_name": "blend_lgb_ridge", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False, "drop_cols": cv_drop_cols},
     ]
 
     results: list[dict[str, Any]] = []
@@ -481,6 +546,14 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
             lgb_categories[col] = cats
             X_lgb[col] = pd.Categorical(X_lgb[col].astype(str), categories=cats)
         final_model.fit(X_lgb, y_full, sample_weight=sw_full)
+    elif best_name == "blend_lgb_ridge":
+        X_lgb = X_full.copy()
+        for col in cat_cols:
+            cats = sorted(X_lgb[col].astype(str).unique().tolist())
+            lgb_categories[col] = cats
+            X_lgb[col] = pd.Categorical(X_lgb[col].astype(str), categories=cats)
+        final_model["lgb"].fit(X_lgb, y_full, sample_weight=sw_full)
+        final_model["ridge"].fit(X_full, y_full, reg__sample_weight=sw_full)
     elif best_name == "ridge":
         final_model.fit(X_full, y_full, reg__sample_weight=sw_full)
 
@@ -503,17 +576,23 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     tg_rows = df[df["published_at"] >= _TG_ERA_START].copy()
     tg_rows["_slot"] = full_tab.loc[tg_rows.index, "time_slot_ord"].astype(int)
     time_slots: list[dict[str, Any]] = []
+    shrink_m = 10.0
     for slot_id in sorted(slot_labels):
         sub_y = tg_rows.loc[tg_rows["_slot"] == slot_id, "y"].to_numpy(dtype=float)
         if len(sub_y) == 0:
             continue
+        n_s = len(sub_y)
+        raw_med_y = float(np.median(sub_y))
+        shrunk_y = (n_s * raw_med_y + shrink_m * 0.0) / (n_s + shrink_m)
         time_slots.append(
             {
                 "slot": int(slot_id),
                 "label": slot_labels[slot_id],
-                "n": int(len(sub_y)),
-                "median_mult": round(float(np.exp(np.median(sub_y))), 3),
+                "n": int(n_s),
+                "median_mult": round(float(np.exp(shrunk_y)), 3),
+                "raw_median_mult": round(float(np.exp(raw_med_y)), 3),
                 "mean_mult": round(float(np.exp(np.mean(sub_y))), 3),
+                "low_sample": bool(n_s < 5),
             }
         )
 
@@ -612,44 +691,50 @@ def _cv_prune_features(
     body_emb_all: np.ndarray,
     train_val_pos: np.ndarray,
     cfg: Config,
-    n_repeats: int = 8,
+    n_repeats: int = 6,
 ) -> list[str]:
-    """Identify numeric features with negative Permutation Importance strictly on the last CV fold."""
+    """Identify numeric features with negative mean Permutation Importance across all TG-era CV folds."""
     tscv = TimeSeriesSplit(n_splits=cfg.model.cv_splits, gap=cfg.model.cv_gap)
     splits = list(tscv.split(train_val_df))
-    tr_idx, va_idx = splits[-1]
-    tr_f, va_f = train_val_df.iloc[tr_idx], train_val_df.iloc[va_idx]
-    tr_p, va_p = train_val_pos[tr_idx], train_val_pos[va_idx]
-
-    X_tr, X_va, cat_cols, num_cols = _build_matrices(
-        tr_f, va_f, "v2", True, hook_emb_all, body_emb_all,
-        tr_p, va_p, cfg.model.svd_components, cfg.model.random_seed,
-    )
-    y_tr = tr_f["y"].to_numpy(dtype=float)
-    y_va = va_f["y"].to_numpy(dtype=float)
-    X_tr_l, X_va_l = X_tr.copy(), X_va.copy()
-    for col in cat_cols:
-        cats = sorted(set(X_tr_l[col].astype(str)) | set(X_va_l[col].astype(str)))
-        X_tr_l[col] = pd.Categorical(X_tr_l[col].astype(str), categories=cats)
-        X_va_l[col] = pd.Categorical(X_va_l[col].astype(str), categories=cats)
-
-    model = _make_model("lightgbm", cfg.model.random_seed, cat_cols, num_cols)
-    model.fit(X_tr_l, y_tr)
-    base_sp = compute_metrics(y_va, np.asarray(model.predict(X_va_l), dtype=float))["spearman"]
-
+    tg_splits = [
+        (tr_idx, va_idx)
+        for tr_idx, va_idx in splits
+        if pd.Timestamp(train_val_df.iloc[va_idx]["published_at"].median()) >= _TG_ERA_START
+    ]
+    eval_splits = tg_splits if tg_splits else [splits[-1]]
     rng = np.random.default_rng(cfg.model.random_seed)
-    drop: list[str] = []
-    for col in num_cols:
-        if col.startswith("emb_pca_") or col == "novelty_distance":
-            continue
-        shuf_sps = []
-        for _ in range(n_repeats):
-            Xp = X_va_l.copy()
-            Xp[col] = X_va_l[col].iloc[rng.permutation(len(Xp))].to_numpy()
-            shuf_sps.append(compute_metrics(y_va, np.asarray(model.predict(Xp), dtype=float))["spearman"])
-        if float(base_sp - np.mean(shuf_sps)) < -0.005:
-            drop.append(col)
-    return drop
+    deltas_by_col: dict[str, list[float]] = {}
+
+    for tr_idx, va_idx in eval_splits:
+        tr_f, va_f = train_val_df.iloc[tr_idx], train_val_df.iloc[va_idx]
+        tr_p, va_p = train_val_pos[tr_idx], train_val_pos[va_idx]
+        X_tr, X_va, cat_cols, num_cols = _build_matrices(
+            tr_f, va_f, "v2", True, hook_emb_all, body_emb_all,
+            tr_p, va_p, cfg.model.svd_components, cfg.model.random_seed,
+        )
+        y_tr = tr_f["y"].to_numpy(dtype=float)
+        y_va = va_f["y"].to_numpy(dtype=float)
+        X_tr_l, X_va_l = X_tr.copy(), X_va.copy()
+        for col in cat_cols:
+            cats = sorted(set(X_tr_l[col].astype(str)) | set(X_va_l[col].astype(str)))
+            X_tr_l[col] = pd.Categorical(X_tr_l[col].astype(str), categories=cats)
+            X_va_l[col] = pd.Categorical(X_va_l[col].astype(str), categories=cats)
+
+        model = _make_model("lightgbm", cfg.model.random_seed, cat_cols, num_cols)
+        model.fit(X_tr_l, y_tr)
+        base_sp = compute_metrics(y_va, np.asarray(model.predict(X_va_l), dtype=float))["spearman"]
+
+        for col in num_cols:
+            if col.startswith("emb_pca_") or col == "novelty_distance":
+                continue
+            shuf_sps = []
+            for _ in range(n_repeats):
+                Xp = X_va_l.copy()
+                Xp[col] = X_va_l[col].iloc[rng.permutation(len(Xp))].to_numpy()
+                shuf_sps.append(compute_metrics(y_va, np.asarray(model.predict(Xp), dtype=float))["spearman"])
+            deltas_by_col.setdefault(col, []).append(float(base_sp - np.mean(shuf_sps)))
+
+    return [col for col, vals in deltas_by_col.items() if float(np.mean(vals)) <= -0.002]
 
 
 def _compute_test_shap_and_perm(
@@ -697,6 +782,16 @@ def _compute_test_shap_and_perm(
             X_te_eval[col] = pd.Categorical(X_te_eval[col].astype(str), categories=cats)
         model.fit(X_tr_l, train_val_df["y"].to_numpy(dtype=float), sample_weight=sw)
         sv = shap.TreeExplainer(model).shap_values(X_te_eval)
+    elif model_name == "blend_lgb_ridge":
+        X_tr_l, X_te_eval = X_tr.copy(), X_te.copy()
+        for col in cat_cols:
+            cats = sorted(set(X_tr_l[col].astype(str)) | set(X_te_eval[col].astype(str)))
+            X_tr_l[col] = pd.Categorical(X_tr_l[col].astype(str), categories=cats)
+            X_te_eval[col] = pd.Categorical(X_te_eval[col].astype(str), categories=cats)
+        model["lgb"].fit(X_tr_l, train_val_df["y"].to_numpy(dtype=float), sample_weight=sw)
+        model["ridge"].fit(X_tr, train_val_df["y"].to_numpy(dtype=float), reg__sample_weight=sw)
+        sv = np.asarray(shap.TreeExplainer(model["lgb"]).shap_values(X_te_eval)) * 0.5
+        model = model["lgb"]  # used for permutation importance on the tree head
     else:
         return [], []
 

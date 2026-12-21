@@ -12,7 +12,7 @@ from scipy.stats import norm
 from fsp.features.builder import CATEGORICAL_FEATURES, FEATURE_LABELS_RU, extract_tabular_features
 from fsp.features.embeddings import DEFAULT_MODEL_NAME, embed_texts
 from fsp.ingest.telegram import parse_narrative
-from fsp.text_utils import clean_whitespace, emphasis_count, split_hook_body, strip_hashtags
+from fsp.text_utils import clean_whitespace, detect_gibberish, emphasis_count, split_hook_body, strip_hashtags
 
 _BINARY_DISPLAY = {
     "is_prime_time",
@@ -238,10 +238,20 @@ def predict_draft(
         for col in CATEGORICAL_FEATURES:
             cats = b["lgb_categories"].get(col, [])
             X_pred[col] = pd.Categorical(X_pred[col].astype(str), categories=cats)
+        y_hat = float(np.asarray(model.predict(X_pred))[0])
+    elif model_name == "blend_lgb_ridge":
+        X_pred = X.copy()
+        for col in CATEGORICAL_FEATURES:
+            cats = b["lgb_categories"].get(col, [])
+            X_pred[col] = pd.Categorical(X_pred[col].astype(str), categories=cats)
+        y_lgb = float(np.asarray(model["lgb"].predict(X_pred))[0])
+        y_ridge = float(np.asarray(model["ridge"].predict(X))[0])
+        y_hat = 0.5 * y_lgb + 0.5 * y_ridge
     else:
         X_pred = X
+        y_hat = float(np.asarray(model.predict(X_pred))[0])
 
-    y_hat = float(np.asarray(model.predict(X_pred))[0])
+    input_warning = detect_gibberish(str(draft_df["post_text"].iloc[0]))
     mult = float(np.exp(y_hat))
     pct_vs_median = (mult - 1.0) * 100.0
     mult_low = float(np.exp(y_hat + b["res_q15"]))
@@ -257,9 +267,17 @@ def predict_draft(
     # Grouped SHAP contributions + expandable sub-feature details
     group_sums: dict[str, float] = {key: 0.0 for key in _GROUP_META}
     group_details: dict[str, list[dict[str, Any]]] = {key: [] for key in _GROUP_META}
+    shap_model = None
+    shap_scale = 1.0
     if model_name.startswith("catboost") or model_name == "lightgbm":
-        explainer = shap.TreeExplainer(model)
-        sv_row = np.asarray(explainer.shap_values(X_pred)).reshape(-1)
+        shap_model = model
+    elif model_name == "blend_lgb_ridge":
+        shap_model = model["lgb"]
+        shap_scale = 0.5
+
+    if shap_model is not None:
+        explainer = shap.TreeExplainer(shap_model)
+        sv_row = np.asarray(explainer.shap_values(X_pred)).reshape(-1) * shap_scale
         pca_sum = 0.0
         for col, sv_val in zip(X.columns, sv_row):
             sv_f = float(sv_val)
@@ -346,6 +364,7 @@ def predict_draft(
         "format_median_reach": fmt_med,
         "est_reach": est_reach,
         "novelty": novelty,
+        "input_warning": input_warning,
         "top_positive": pos,
         "top_negative": neg,
         "tips": tips,

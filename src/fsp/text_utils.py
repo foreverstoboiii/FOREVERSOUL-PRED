@@ -19,6 +19,34 @@ _BOILERPLATE_SUBSTRINGS = (
     "откройте новый источник вдохновения",
     "присоединяйся к нашему сообществу для больше мотивационного",
 )
+_WORD_ALNUM_RE = re.compile(r"[а-яА-ЯёЁa-zA-Z0-9]+")
+_REPEAT_CHARS_RE = re.compile(r"(.)\1{3,}", flags=re.IGNORECASE)
+_VOWELS_RE = re.compile(r"[аеёиоуыэюяaeiouy]", flags=re.IGNORECASE)
+
+
+def detect_gibberish(text: str) -> str | None:
+    """Return a concise Russian warning if input text looks anomalous/gibberish, else None."""
+    cleaned = clean_whitespace(text)
+    if not cleaned:
+        return "Текст пустой — оценка ненадёжна."
+    words = _WORD_ALNUM_RE.findall(cleaned)
+    if len(words) < 2:
+        return "Слишком мало слов для осмысленной оценки черновика."
+    if any(len(w) > 22 for w in words):
+        return "Обнаружен аномально длинный токен — проверь текст на опечатки или слипшиеся слова."
+    if any(_REPEAT_CHARS_RE.search(w) for w in words):
+        return "Обнаружены повторы символов — прогноз может быть искажён."
+    mean_len = sum(len(w) for w in words) / len(words)
+    if mean_len > 14.0 or mean_len < 2.0:
+        return "Аномальная средняя длина слов — проверь входной текст."
+    letters = _LETTER_RE.findall(cleaned.lower())
+    if letters:
+        vowel_ratio = len(_VOWELS_RE.findall("".join(letters))) / len(letters)
+        if vowel_ratio < 0.18:
+            return "Похоже на случайный набор символов (мало гласных) — прогноз ненадёжен."
+        if len(letters) >= 10 and len(set(letters)) / len(letters) < 0.25:
+            return "Очень низкое разнообразие символов — похоже на тестовый или шаблонный ввод."
+    return None
 
 
 def strip_markup(text: str) -> str:

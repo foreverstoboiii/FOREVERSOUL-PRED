@@ -8,6 +8,7 @@ from fsp.model.train import compute_sample_weights
 from fsp.text_utils import (
     clean_ocr_text,
     clean_whitespace,
+    detect_gibberish,
     is_boilerplate_caption,
     split_hook_body,
     strip_narrative_tags,
@@ -74,3 +75,28 @@ def test_compute_sample_weights_decay_and_boilerplate() -> None:
     w = compute_sample_weights(df, ref_date=pd.Timestamp("2026-12-10"), half_life_days=180.0, use_source_weights=True)
     assert w[1] > w[0] * 10.0
     assert np.isclose(np.mean(w), 1.0)
+
+
+def test_detect_gibberish_and_winsorization() -> None:
+    from fsp.features.builder import extract_tabular_features
+
+    assert detect_gibberish("аоаошоаушо") is not None
+    assert detect_gibberish("фывапролдж фвпдлржкв") is not None
+    assert detect_gibberish("ааааа ооооо") is not None
+    assert detect_gibberish("Ты не устал от людей? Пора сказать нет.") is None
+
+    df = pd.DataFrame(
+        [
+            {
+                "published_at": pd.Timestamp("2026-12-22 21:00"),
+                "media_type": "carousel",
+                "post_text": "абвгдеёжзийклмнопрстуфхцчшщ",
+                "n_hashtags": 99,
+                "emphasis_count_raw": 50,
+            }
+        ]
+    )
+    f = extract_tabular_features(df, is_inference=True, feature_set="v2")
+    assert float(f["avg_word_len"].iloc[0]) == 9.5
+    assert float(f["n_hashtags"].iloc[0]) == 12.0
+    assert float(f["emphasis_count"].iloc[0]) == 20.0
