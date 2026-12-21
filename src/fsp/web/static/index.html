@@ -642,6 +642,27 @@
   }
   .sp-delta-vec.init { transform: scaleX(0); }
 
+  .reach-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 12px;
+    background: var(--well);
+    box-shadow: var(--shadow-well);
+    border-radius: var(--radius-sm);
+    transition: opacity 220ms ease;
+  }
+  .reach-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .reach-k { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+  .reach-v {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
   .warn-banner {
     margin-top: 12px;
     padding: 9px 12px;
@@ -968,6 +989,7 @@
     .audit-grid { grid-template-columns: 1fr; }
     .health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .audit-wrap { padding: 16px 14px 40px 14px; }
+    .reach-v { font-size: 0.78rem; }
   }
 
   /* Reduced motion */
@@ -1280,6 +1302,12 @@
     const xHi = multToX(r.mult_high);
     const xCur = multToX(r.multiplier);
     const xStart = multToX(prevMult ?? 1.0);
+    const fmtInt = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU");
+    const medReach = Number(r.format_median_reach || 0);
+    const estReach = Number(r.est_reach || (medReach * r.multiplier));
+    const reachLo = medReach * Number(r.mult_low || r.multiplier);
+    const reachHi = medReach * Number(r.mult_high || r.multiplier);
+    const prevEstReach = prevMult != null ? medReach * prevMult : medReach;
     const dotColor = untrusted
       ? "var(--muted)"
       : (r.verdict_level === "strong" ? "var(--pos-muted)" : (r.verdict_level === "weak" ? "var(--neg)" : "var(--ink)"));
@@ -1411,6 +1439,20 @@
             <polygon points="0,17 -4,11.5 4,11.5" fill="${capColor}" />
           </g>
         </svg>
+        <div class="reach-strip ${untrusted ? "dimmed" : ""}">
+          <div class="reach-cell">
+            <span class="reach-k">Ориентир</span>
+            <span class="reach-v" id="reachEst">~${fmtInt(estReach)}</span>
+          </div>
+          <div class="reach-cell">
+            <span class="reach-k">Коридор 70%</span>
+            <span class="reach-v">${fmtInt(reachLo)}–${fmtInt(reachHi)}</span>
+          </div>
+          <div class="reach-cell">
+            <span class="reach-k">Норма (×1.0)</span>
+            <span class="reach-v">${fmtInt(medReach)}</span>
+          </div>
+        </div>
         ${oodWarn}
         ${inputWarn}
       </div>
@@ -1431,6 +1473,7 @@
     `;
 
     animateNumber($("#heroMult"), prevMult ?? r.multiplier, r.multiplier, (v) => `×${v.toFixed(2)}`);
+    animateNumber($("#reachEst"), prevEstReach, estReach, (v) => `~${fmtInt(v)}`);
 
     // Animate vernier needle, corridor, delta vector, and staggered factor bars
     requestAnimationFrame(() => {
