@@ -4,43 +4,58 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Reach Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141416'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f5f5f7'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0c0c0d;
+    color-scheme: dark;
+    --bg: #09090b;
     --surface: #141416;
-    --surface-2: #1c1c1f;
-    --ink: #efeee9;
-    --muted: #8b8982;
+    --surface-2: #1f1f23;
+    --surface-3: #2a2a2f;
+    --ink: #f4f4f5;
+    --muted: #8e8e93;
+    --highlight: rgba(255, 255, 255, 0.06);
     --line: rgba(255, 255, 255, 0.07);
-    --line-strong: rgba(255, 255, 255, 0.15);
-    --pos: #5ea37f;
-    --pos-soft: rgba(94, 163, 127, 0.14);
-    --neg: #d96b62;
-    --neg-soft: rgba(217, 107, 98, 0.14);
-    --amber: #e2b46b;
-    --amber-soft: rgba(226, 180, 107, 0.14);
-    --btn-bg: #efeee9;
-    --btn-fg: #0c0c0d;
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --focus-ring: rgba(244, 244, 245, 0.55);
+    --pos: #34c759;
+    --pos-muted: #58b87d;
+    --pos-soft: rgba(52, 199, 89, 0.13);
+    --neg: #ff6961;
+    --neg-soft: rgba(255, 105, 97, 0.13);
+    --amber: #ffd166;
+    --amber-soft: rgba(255, 209, 102, 0.12);
+    --btn-bg: #f4f4f5;
+    --btn-fg: #09090b;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --radius-lg: 16px;
+    --radius-md: 10px;
+    --radius-sm: 8px;
   }
   [data-theme="light"] {
-    --bg: #f6f4ef;
+    color-scheme: light;
+    --bg: #f5f5f7;
     --surface: #ffffff;
-    --surface-2: #efece5;
-    --ink: #191816;
-    --muted: #6c685f;
-    --line: rgba(25, 24, 22, 0.08);
-    --line-strong: rgba(25, 24, 22, 0.18);
-    --pos: #2d6a4f;
-    --pos-soft: rgba(45, 106, 79, 0.10);
-    --neg: #b5473c;
-    --neg-soft: rgba(181, 71, 60, 0.10);
-    --amber: #8f5e16;
-    --amber-soft: rgba(143, 94, 22, 0.10);
-    --btn-bg: #191816;
-    --btn-fg: #f6f4ef;
+    --surface-2: #f2f2f5;
+    --surface-3: #e5e5ea;
+    --ink: #1d1d1f;
+    --muted: #6e6e73;
+    --highlight: rgba(255, 255, 255, 0.9);
+    --line: rgba(0, 0, 0, 0.07);
+    --line-strong: rgba(0, 0, 0, 0.14);
+    --focus-ring: rgba(29, 29, 31, 0.5);
+    --pos: #1f7a44;
+    --pos-muted: #248a4f;
+    --pos-soft: rgba(31, 122, 68, 0.10);
+    --neg: #c9342b;
+    --neg-soft: rgba(201, 52, 43, 0.10);
+    --amber: #946200;
+    --amber-soft: rgba(148, 98, 0, 0.10);
+    --btn-bg: #1d1d1f;
+    --btn-fg: #ffffff;
   }
 
   * { box-sizing: border-box; }
@@ -49,68 +64,118 @@
     padding: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
     -webkit-font-smoothing: antialiased;
     height: 100%;
+    caret-color: var(--ink);
   }
+
+  /* Custom subtle scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(142, 142, 147, 0.25) transparent;
+  }
+  *::-webkit-scrollbar { width: 6px; height: 6px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb {
+    background: rgba(142, 142, 147, 0.24);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover { background: rgba(142, 142, 147, 0.42); }
+
+  /* Accessible visible focus */
+  button:focus-visible,
+  textarea:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .num { font-variant-numeric: tabular-nums; }
 
   /* Topbar */
   .topbar {
-    height: 50px;
-    padding: 0 22px;
+    height: 52px;
+    padding: 0 24px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    background: rgba(9, 9, 11, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line);
-    background: var(--bg);
     position: sticky;
     top: 0;
     z-index: 20;
   }
   .brand-name {
-    font-family: 'Instrument Serif', Georgia, serif;
-    font-size: 1.48rem;
-    letter-spacing: -0.01em;
+    font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
     line-height: 1;
   }
-  .nav { display: flex; align-items: center; gap: 20px; }
+  .nav { display: flex; align-items: center; gap: 6px; }
   .nav-btn {
     background: none;
     border: none;
     color: var(--muted);
-    font-size: 0.78rem;
+    font-family: inherit;
+    font-size: 0.81rem;
     font-weight: 500;
-    padding: 16px 0;
+    padding: 7px 12px;
+    border-radius: 999px;
     cursor: pointer;
-    border-bottom: 1.5px solid transparent;
-    transition: color 160ms ease, border-color 160ms ease;
+    transition: color 180ms var(--spring), background-color 180ms var(--spring), transform 140ms var(--spring);
   }
   .nav-btn:hover { color: var(--ink); }
-  .nav-btn.active { color: var(--ink); border-bottom-color: var(--ink); }
+  .nav-btn:active { transform: scale(0.97); }
+  .nav-btn.active { color: var(--ink); background: var(--surface-2); }
   .theme-btn {
-    background: none;
-    border: 1px solid var(--line);
+    margin-left: 6px;
+    background: var(--surface);
+    border: none;
+    box-shadow: inset 0 1px 0 var(--highlight);
     color: var(--muted);
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     cursor: pointer;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     display: grid;
     place-items: center;
-    transition: color 160ms ease, border-color 160ms ease, transform 150ms ease;
+    transition: color 180ms var(--spring), background-color 180ms var(--spring), transform 140ms var(--spring);
   }
-  .theme-btn:hover { color: var(--ink); border-color: var(--line-strong); }
-  .theme-btn:active { transform: scale(0.95); }
+  .theme-btn:hover { color: var(--ink); background: var(--surface-2); }
+  .theme-btn:active { transform: scale(0.94); }
 
+  /* Views */
   .view { display: none; }
-  .view.active { display: block; }
+  .view.active {
+    display: block;
+    animation: viewIn 280ms var(--spring) both;
+  }
+  @keyframes viewIn {
+    from { opacity: 0.01; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  /* Editorial Desk Split-Screen (55% canvas / 45% instruments) */
+  /* Split-Screen Studio */
   .studio {
     display: grid;
     grid-template-columns: minmax(380px, 55%) minmax(340px, 45%);
-    height: calc(100vh - 50px);
+    height: calc(100vh - 52px);
     overflow: hidden;
   }
 
@@ -119,174 +184,233 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    border-right: 1px solid var(--line);
-    background: var(--bg);
+    padding: 18px 18px 18px 22px;
+    gap: 12px;
+  }
+  .editor-surface {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: inset 0 1px 0 var(--highlight);
+    overflow: hidden;
+    min-height: 220px;
   }
   .canvas-head {
-    padding: 14px 26px 0 26px;
+    padding: 14px 20px 10px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.72rem;
+    gap: 12px;
+    font-size: 0.74rem;
     color: var(--muted);
+    border-bottom: 1px solid var(--line);
   }
-  .mono-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-variant-numeric: tabular-nums;
+  .struct-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .struct-pill {
+    font-size: 0.68rem;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+    transition: color 180ms var(--spring), background-color 180ms var(--spring);
+  }
+  .struct-pill.on {
+    color: var(--ink);
+    background: var(--surface-3);
   }
   .canvas-area {
     flex: 1 1 auto;
     width: 100%;
     border: none;
-    outline: none;
-    resize: none;
     background: transparent;
     color: var(--ink);
-    padding: 14px 26px 18px 26px;
-    font-family: 'Inter', sans-serif;
+    padding: 18px 20px;
+    resize: none;
+    font-family: inherit;
     font-size: 0.98rem;
-    line-height: 1.65;
-    min-height: 220px;
+    line-height: 1.62;
+    min-height: 160px;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
-  .canvas-area::placeholder { color: var(--muted); opacity: 0.55; }
+  .canvas-area:focus-visible { outline-offset: -2px; }
+  .canvas-area::placeholder { color: var(--muted); opacity: 0.52; }
 
   .extra-drawer {
     display: none;
-    padding: 10px 26px 12px 26px;
-    border-top: 1px solid var(--line);
+    padding: 10px 14px;
     background: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 1px 0 var(--highlight);
     gap: 10px;
-    grid-template-columns: 1fr 110px;
+    grid-template-columns: 1fr 120px;
     align-items: center;
   }
   .extra-drawer.open { display: grid; }
   .extra-input {
     width: 100%;
-    height: 32px;
-    background: var(--bg);
+    height: 36px;
+    background: var(--surface-2);
     color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    padding: 0 10px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.8rem;
-    outline: none;
-    transition: border-color 160ms ease;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0 11px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 160ms ease;
   }
-  .extra-input:focus { border-color: var(--line-strong); }
+  .extra-input:hover { background: var(--surface-3); }
 
   /* Single-row bottom toolbar */
   .toolbar {
-    padding: 10px 18px;
-    border-top: 1px solid var(--line);
-    background: var(--surface);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 6px;
+    padding: 7px 8px;
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 1px 0 var(--highlight);
     flex-wrap: nowrap;
   }
-  .pills {
-    display: inline-flex;
+
+  /* iOS Segmented Control with sliding pill */
+  .seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 2px;
-    gap: 2px;
+    border-radius: 999px;
+    padding: 3px;
     flex-shrink: 0;
+    min-width: 192px;
+  }
+  .seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    background: var(--surface-3);
+    border-radius: 999px;
+    box-shadow: inset 0 1px 0 var(--highlight);
+    transition: transform 280ms var(--spring);
+    pointer-events: none;
   }
   .pill {
+    position: relative;
+    z-index: 1;
     background: none;
     border: none;
     color: var(--muted);
-    font-size: 0.74rem;
+    font-family: inherit;
+    font-size: 0.72rem;
     font-weight: 500;
-    padding: 5px 9px;
-    border-radius: 4px;
+    padding: 5px 8px;
+    border-radius: 999px;
     cursor: pointer;
-    transition: color 160ms ease, background 160ms ease, transform 150ms ease;
+    transition: color 180ms var(--spring), transform 140ms var(--spring);
   }
   .pill:hover { color: var(--ink); }
-  .pill:active { transform: scale(0.97); }
-  .pill.active { background: var(--surface-2); color: var(--ink); }
+  .pill:active { transform: scale(0.96); }
+  .pill.active { color: var(--ink); }
 
   .dt-group {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     flex-shrink: 0;
   }
   input[type="date"], input[type="time"] {
     height: 30px;
-    background: var(--bg);
+    background: var(--surface-2);
     color: var(--ink);
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    padding: 0 7px;
-    font-family: 'JetBrains Mono', monospace;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0 6px;
+    font-family: inherit;
     font-variant-numeric: tabular-nums;
     font-size: 0.72rem;
-    outline: none;
-    transition: border-color 160ms ease;
+    font-weight: 500;
+    transition: background-color 160ms ease;
   }
-  input[type="date"]:hover, input[type="time"]:hover { border-color: var(--line-strong); }
+  input[type="date"]:hover, input[type="time"]:hover { background: var(--surface-3); }
 
   .tb-spacer { flex: 1 1 auto; }
   .tb-toggle {
     background: none;
     border: none;
     color: var(--muted);
-    font-size: 0.74rem;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
     cursor: pointer;
-    padding: 5px 6px;
+    padding: 5px 7px;
+    border-radius: var(--radius-sm);
     flex-shrink: 0;
-    transition: color 160ms ease;
+    transition: color 160ms ease, background-color 160ms ease, transform 140ms var(--spring);
   }
-  .tb-toggle:hover, .tb-toggle.active { color: var(--ink); }
+  .tb-toggle:hover, .tb-toggle.active { color: var(--ink); background: var(--surface-2); }
+  .tb-toggle:active { transform: scale(0.97); }
 
   .eval-btn {
+    position: relative;
     height: 32px;
-    padding: 0 14px;
+    padding: 0 12px;
     background: var(--btn-bg);
     color: var(--btn-fg);
     border: none;
-    border-radius: 6px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.78rem;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    transition: opacity 160ms ease, transform 150ms ease;
+    gap: 5px;
+    transition: opacity 160ms ease, transform 140ms var(--spring);
   }
   .eval-btn:hover { opacity: 0.9; }
-  .eval-btn:active { transform: scale(0.98); }
+  .eval-btn:active { transform: scale(0.97); }
   .eval-btn:disabled { opacity: 0.45; cursor: wait; }
-  .kbd {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65rem;
-    opacity: 0.65;
+  .stale-dot {
+    display: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber);
   }
+  .eval-btn.dirty .stale-dot { display: inline-block; }
+  .kbd { font-size: 0.68rem; opacity: 0.58; font-weight: 500; }
 
   /* Right Instrument Pane */
   .pane-right {
-    padding: 18px 20px 26px 20px;
+    padding: 18px 22px 24px 6px;
     height: 100%;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    transition: opacity 180ms ease;
+    gap: 12px;
+    transition: opacity 220ms var(--spring);
   }
-  .pane-right.loading { opacity: 0.5; pointer-events: none; }
+  .pane-right.loading { opacity: 0.45; pointer-events: none; }
+  .pane-right.stale .surface-card { opacity: 0.64; }
 
-  .card {
+  .surface-card {
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: inset 0 1px 0 var(--highlight);
+    transition: opacity 240ms var(--spring);
   }
 
   .empty-card {
@@ -294,34 +418,45 @@
     flex-direction: column;
     gap: 10px;
     align-items: flex-start;
-    margin-top: 24px;
   }
   .empty-card h2 {
     font-size: 1.05rem;
     font-weight: 600;
+    letter-spacing: -0.015em;
     margin: 0;
   }
   .empty-card p {
     margin: 0;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     color: var(--muted);
     line-height: 1.5;
   }
 
   .ghost-btn {
-    background: none;
-    border: 1px solid var(--line);
+    background: var(--surface-2);
+    border: none;
     color: var(--ink);
-    padding: 5px 11px;
-    border-radius: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-family: inherit;
     font-size: 0.74rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background 160ms ease, border-color 160ms ease, transform 150ms ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 160ms ease, transform 140ms var(--spring);
   }
-  .ghost-btn:hover { background: var(--surface-2); border-color: var(--line-strong); }
-  .ghost-btn:active { transform: scale(0.98); }
-  .ghost-btn.pinned { border-color: var(--pos); color: var(--pos); }
+  .ghost-btn:hover { background: var(--surface-3); }
+  .ghost-btn:active { transform: scale(0.97); }
+  .pin-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink);
+    display: none;
+  }
+  .ghost-btn.pinned .pin-dot { display: inline-block; }
 
   /* Card 1: Spectrum Gauge + A/B */
   .gauge-head {
@@ -329,180 +464,222 @@
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   .mult-wrap { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .hero-mult {
-    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.35rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
-    font-size: 2.05rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
     line-height: 1;
+    transition: color 220ms ease;
   }
-  .hero-verdict { font-size: 0.84rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-  .ood-pill {
-    font-size: 0.68rem;
+  .hero-verdict {
+    font-size: 0.86rem;
     font-weight: 500;
-    padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-pills { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .ood-pill {
+    font-size: 0.69rem;
+    font-weight: 500;
+    padding: 3px 9px;
     border-radius: 999px;
-    border: 1px solid var(--line);
+    background: var(--surface-2);
     color: var(--muted);
   }
-  .ood-pill.high { color: var(--neg); border-color: rgba(217, 107, 98, 0.35); background: var(--neg-soft); }
-  .ood-pill.medium { color: var(--amber); border-color: rgba(226, 180, 107, 0.35); background: var(--amber-soft); }
-  .tone-pos { color: var(--pos); }
+  .ood-pill.high { color: var(--neg); background: var(--neg-soft); }
+  .ood-pill.medium { color: var(--amber); background: var(--amber-soft); }
+  .stale-pill {
+    display: none;
+    font-size: 0.69rem;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--amber-soft);
+    color: var(--amber);
+  }
+  .pane-right.stale .stale-pill { display: inline-flex; }
+
+  .tone-pos { color: var(--pos-muted); }
   .tone-neg { color: var(--neg); }
   .tone-neu { color: var(--muted); }
+  .dimmed { opacity: 0.52; }
 
   .ab-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 10px;
+    padding: 8px 12px;
     margin-bottom: 12px;
     background: var(--surface-2);
-    border-radius: 5px;
-    font-family: 'JetBrains Mono', monospace;
+    border-radius: var(--radius-sm);
+    font-size: 0.76rem;
     font-variant-numeric: tabular-nums;
-    font-size: 0.74rem;
   }
   .ab-reset {
     background: none;
     border: none;
     color: var(--muted);
-    font-family: 'Inter', sans-serif;
+    font-family: inherit;
     font-size: 0.72rem;
     cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    transition: color 150ms ease;
   }
   .ab-reset:hover { color: var(--ink); }
 
-  .spectrum-svg { width: 100%; display: block; }
-  .sp-lbl { fill: var(--muted); font-family: 'Inter', sans-serif; font-size: 10.5px; }
-  .sp-num { fill: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+  .spectrum-svg { width: 100%; display: block; transition: opacity 220ms ease; }
+  .sp-lbl { fill: var(--muted); font-family: inherit; font-size: 10.5px; }
+  .sp-num { fill: var(--muted); font-family: inherit; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .sp-marker { transition: transform 420ms var(--spring); }
 
-  .ood-banner {
-    margin-top: 10px;
-    padding: 8px 10px;
-    border-radius: 5px;
-    font-size: 0.78rem;
-    line-height: 1.4;
-    background: var(--neg-soft);
-    color: var(--neg);
-    border: 1px solid rgba(217, 107, 98, 0.25);
+  .warn-banner {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.79rem;
+    line-height: 1.45;
   }
+  .warn-banner.amber { background: var(--amber-soft); color: var(--amber); }
+  .warn-banner.neg { background: var(--neg-soft); color: var(--neg); }
 
-  /* Card 2: Factors */
+  /* Card 2: Factors with spring scaleX & smooth grid-template-rows accordion */
   .card-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
     margin-bottom: 10px;
   }
-  .card-title { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
-  .card-hint { font-size: 0.7rem; color: var(--muted); }
+  .card-title { font-size: 0.84rem; font-weight: 600; color: var(--ink); }
+  .card-hint { font-size: 0.71rem; color: var(--muted); }
 
-  .shap-row {
+  .shap-item {
     border-bottom: 1px solid var(--line);
-    padding: 7px 0;
-    cursor: pointer;
-    transition: background 140ms ease;
   }
-  .shap-row:last-child { border-bottom: none; }
-  .shap-row:hover { background: var(--surface-2); margin: 0 -8px; padding: 7px 8px; border-radius: 4px; }
-  .shap-main {
+  .shap-item:last-child { border-bottom: none; }
+  .shap-trigger {
+    width: 100%;
+    background: none;
+    border: none;
+    color: inherit;
+    font-family: inherit;
+    padding: 9px 6px;
+    margin: 0 -6px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
     display: grid;
-    grid-template-columns: 148px 1fr 52px;
+    grid-template-columns: 152px 1fr 50px;
     align-items: center;
     gap: 10px;
+    text-align: left;
+    transition: background-color 150ms ease, transform 130ms var(--spring);
   }
-  .shap-main.with-delta {
-    grid-template-columns: 140px 1fr 48px 48px;
-  }
-  .shap-name { font-size: 0.8rem; display: flex; align-items: center; gap: 5px; }
-  .shap-caret { color: var(--muted); font-size: 0.62rem; transition: transform 140ms ease; }
-  .shap-row.open .shap-caret { transform: rotate(90deg); }
-  .shap-track { position: relative; height: 9px; }
+  .shap-trigger.with-delta { grid-template-columns: 140px 1fr 48px 46px; }
+  .shap-trigger:hover { background: var(--surface-2); }
+  .shap-trigger:active { transform: scale(0.99); }
+  .shap-name { font-size: 0.81rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .shap-caret { color: var(--muted); font-size: 0.62rem; transition: transform 220ms var(--spring); display: inline-block; }
+  .shap-item.open .shap-caret { transform: rotate(90deg); }
+  .shap-track { position: relative; height: 8px; }
   .shap-zero { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line-strong); }
-  .shap-bar { position: absolute; top: 1px; height: 7px; border-radius: 2px; transition: width 200ms ease; }
-  .shap-bar.pos { background: var(--pos); }
-  .shap-bar.neg { background: var(--neg); }
+  .shap-bar-wrap { position: absolute; top: 1px; height: 6px; }
+  .shap-bar {
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    transform: scaleX(0);
+    transition: transform 420ms var(--spring);
+  }
+  .shap-bar.pos { background: var(--pos-muted); transform-origin: left center; }
+  .shap-bar.neg { background: var(--neg); transform-origin: right center; }
+  .shap-item.shown .shap-bar { transform: scaleX(1); }
   .shap-pct {
-    font-family: 'JetBrains Mono', monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.75rem;
-    text-align: right;
+    font-size: 0.78rem;
     font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
   }
   .shap-delta {
-    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.71rem;
     font-variant-numeric: tabular-nums;
-    font-size: 0.68rem;
     text-align: right;
   }
+
+  .shap-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 260ms var(--spring);
+  }
+  .shap-item.open .shap-collapse { grid-template-rows: 1fr; }
+  .shap-collapse-inner { overflow: hidden; }
   .shap-details {
-    display: none;
-    margin: 6px 0 2px 12px;
-    padding: 5px 0 2px 10px;
+    margin: 0 0 8px 14px;
+    padding: 4px 0 2px 12px;
     border-left: 1px solid var(--line-strong);
-    font-size: 0.75rem;
+    font-size: 0.76rem;
     color: var(--muted);
   }
-  .shap-row.open .shap-details { display: block; }
-  .sub-item { display: flex; justify-content: space-between; padding: 2px 0; }
-  .sub-val { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: 0.71rem; }
+  .sub-item { display: flex; justify-content: space-between; padding: 3px 0; }
+  .sub-val { font-variant-numeric: tabular-nums; font-size: 0.73rem; }
 
-  /* Quiet LLM footer */
+  /* Quiet LLM row */
   .llm-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 0 2px;
+    gap: 10px;
+    padding: 2px 4px;
   }
   .copy-btn {
     background: var(--surface);
-    border: 1px solid var(--line-strong);
+    border: none;
+    box-shadow: inset 0 1px 0 var(--highlight);
     color: var(--ink);
-    padding: 6px 12px;
-    border-radius: 5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: inherit;
     font-size: 0.76rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+    transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--spring);
   }
   .copy-btn:hover { background: var(--surface-2); }
-  .copy-btn:active { transform: scale(0.98); }
-  .copy-btn.copied { border-color: var(--pos); color: var(--pos); }
+  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn.copied { color: var(--pos-muted); }
   .text-toggle {
     background: none;
     border: none;
     color: var(--muted);
+    font-family: inherit;
     font-size: 0.75rem;
     cursor: pointer;
-    padding: 4px;
+    padding: 5px 6px;
+    border-radius: 6px;
     transition: color 150ms ease;
   }
   .text-toggle:hover { color: var(--ink); }
   .brief-pre {
     display: none;
     margin: 0;
-    padding: 12px 14px;
+    padding: 14px 16px;
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.71rem;
-    line-height: 1.5;
+    border-radius: var(--radius-md);
+    box-shadow: inset 0 1px 0 var(--highlight);
+    font-family: inherit;
+    font-size: 0.76rem;
+    line-height: 1.55;
     white-space: pre-wrap;
     color: var(--muted);
   }
   .brief-pre.open { display: block; }
 
-  /* Tab 2: Model Check (Clean grotesk headings, zero serif clutter) */
+  /* Tab 2: Model Check */
   .audit-wrap {
     max-width: 1080px;
     margin: 0 auto;
-    padding: 26px 24px 60px 24px;
+    padding: 24px 24px 56px 24px;
   }
   .audit-head {
     display: flex;
@@ -510,161 +687,128 @@
     align-items: baseline;
     flex-wrap: wrap;
     gap: 8px 20px;
-    margin-bottom: 22px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--line);
+    margin-bottom: 18px;
   }
   .audit-head h2 {
     font-size: 1.35rem;
     font-weight: 600;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
     margin: 0;
   }
   .audit-head p {
     margin: 0;
-    font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     color: var(--muted);
-  }
-  .audit-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
   }
   .health-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .health-card {
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 14px 16px;
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: inset 0 1px 0 var(--highlight);
     display: flex;
     flex-direction: column;
     gap: 6px;
-    transition: border-color 160ms ease;
   }
-  .health-card:hover { border-color: var(--line-strong); }
-  .health-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-  .health-k { font-size: 0.72rem; font-weight: 500; color: var(--muted); }
+  .health-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .health-k { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
   .health-v {
-    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
-    font-size: 1.4rem;
-    font-weight: 500;
     line-height: 1.1;
   }
-  .health-foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-    margin-top: 2px;
-  }
-  .health-ref {
-    font-family: 'JetBrains Mono', monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 0.69rem;
-    color: var(--muted);
-  }
-  .badge-amber {
-    font-size: 0.67rem;
-    font-weight: 500;
-    color: var(--amber);
-    background: var(--amber-soft);
-    padding: 2px 7px;
-    border-radius: 999px;
-  }
-  .badge-bad {
-    font-size: 0.67rem;
-    font-weight: 500;
-    color: var(--neg);
-    background: var(--neg-soft);
-    padding: 2px 7px;
-    border-radius: 999px;
+  .health-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 2px; }
+  .health-ref { font-size: 0.71rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .badge-ok { font-size: 0.68rem; font-weight: 500; color: var(--pos-muted); background: var(--pos-soft); padding: 2px 8px; border-radius: 999px; }
+  .badge-noise { font-size: 0.68rem; color: var(--muted); background: var(--surface-2); padding: 2px 8px; border-radius: 999px; }
+  .badge-amber { font-size: 0.68rem; font-weight: 500; color: var(--amber); background: var(--amber-soft); padding: 2px 8px; border-radius: 999px; }
+  .badge-bad { font-size: 0.68rem; font-weight: 500; color: var(--neg); background: var(--neg-soft); padding: 2px 8px; border-radius: 999px; }
+
+  .audit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
   .panel {
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: inset 0 1px 0 var(--highlight);
   }
   .panel.full { grid-column: 1 / -1; }
-  .panel-title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .panel h3 {
-    font-size: 0.96rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    margin: 0;
-  }
+  .panel-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .panel h3 { font-size: 0.96rem; font-weight: 600; letter-spacing: -0.015em; margin: 0; }
   .info-tip {
     display: inline-grid;
     place-items: center;
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
     color: var(--muted);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6rem;
+    font-size: 0.64rem;
+    font-weight: 600;
     cursor: help;
     flex-shrink: 0;
-    transition: color 150ms ease, border-color 150ms ease;
   }
-  .info-tip:hover { color: var(--ink); border-color: var(--ink); }
 
-  table.perm-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  table.perm-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
   .perm-table th {
-    font-size: 0.69rem;
+    font-size: 0.71rem;
     font-weight: 500;
     color: var(--muted);
     text-align: left;
-    padding: 4px 8px 8px 0;
+    padding: 4px 8px 9px 0;
     border-bottom: 1px solid var(--line-strong);
   }
-  .perm-table td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--line); }
+  .perm-table td { padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
   .perm-table tr:last-child td { border-bottom: none; }
-  .perm-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; text-align: right; }
-  .badge-ok { font-size: 0.68rem; font-weight: 500; color: var(--pos); background: var(--pos-soft); padding: 2px 8px; border-radius: 999px; }
-  .badge-noise { font-size: 0.68rem; color: var(--muted); border: 1px solid var(--line); padding: 2px 8px; border-radius: 999px; }
+  .perm-num { font-variant-numeric: tabular-nums; text-align: right; }
 
   .svg-chart { width: 100%; display: block; overflow: visible; }
-  .svg-lbl { fill: var(--muted); font-family: 'Inter', sans-serif; font-size: 11px; }
-  .svg-val { fill: var(--ink); font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; font-size: 10.5px; }
-  .legend-inline { display: flex; gap: 14px; margin-bottom: 10px; font-size: 0.72rem; color: var(--muted); }
+  .svg-lbl { fill: var(--muted); font-family: inherit; font-size: 11px; }
+  .svg-val { fill: var(--ink); font-family: inherit; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .svg-bar-grow { transform-box: fill-box; transform-origin: center bottom; animation: barRise 520ms var(--spring) both; }
+  @keyframes barRise {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  .legend-inline { display: flex; gap: 14px; margin-bottom: 10px; font-size: 0.73rem; color: var(--muted); }
   .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 
   /* Mobile */
   @media (max-width: 960px) {
     .topbar { padding: 0 14px; }
-    .nav { gap: 14px; }
     .studio { grid-template-columns: 1fr; height: auto; overflow: visible; }
-    .pane-left { border-right: none; border-bottom: 1px solid var(--line); height: auto; }
-    .canvas-area { min-height: 190px; padding: 12px 16px; }
-    .canvas-head { padding: 12px 16px 0 16px; }
-    .toolbar { flex-wrap: wrap; padding: 10px 14px; gap: 8px; }
+    .pane-left { padding: 12px 14px 8px 14px; height: auto; }
+    .editor-surface { min-height: 210px; }
+    .toolbar { flex-wrap: wrap; gap: 8px; }
+    .seg { min-width: 100%; }
     .tb-spacer { display: none; }
     .eval-btn { margin-left: auto; }
-    .pane-right { padding: 14px; height: auto; }
-    .shap-main { grid-template-columns: 124px 1fr 48px; gap: 8px; }
-    .shap-main.with-delta { grid-template-columns: 114px 1fr 44px 44px; gap: 6px; }
+    .pane-right { padding: 8px 14px 40px 14px; height: auto; }
+    .shap-trigger { grid-template-columns: 124px 1fr 48px; gap: 8px; }
+    .shap-trigger.with-delta { grid-template-columns: 114px 1fr 44px 44px; gap: 6px; }
     .audit-grid { grid-template-columns: 1fr; }
     .health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .audit-wrap { padding: 16px 14px 40px 14px; }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>
@@ -672,67 +816,89 @@
 
 <header class="topbar">
   <div class="brand-name">Reach Studio</div>
-  <nav class="nav">
-    <button class="nav-btn active" data-tab="studio">Студия</button>
-    <button class="nav-btn" data-tab="audit">Проверка модели</button>
-    <button class="theme-btn" id="themeBtn" title="Сменить тему">☀</button>
+  <nav class="nav" aria-label="Разделы">
+    <button type="button" class="nav-btn active" data-tab="studio">Студия</button>
+    <button type="button" class="nav-btn" data-tab="audit">Проверка модели</button>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">☀</button>
   </nav>
 </header>
 
-<section id="view-studio" class="view active">
-  <div class="studio">
-    <div class="pane-left">
-      <div class="canvas-head">
-        <span>Черновик поста</span>
-        <span class="mono-num" id="charCount">0 симв.</span>
-      </div>
-      <textarea class="canvas-area" id="draftText" placeholder="[HOOK]&#10;Ты не устал от людей.&#10;Ты устал притворяться.&#10;&#10;[1]&#10;Каждый день ты надеваешь маску...&#10;&#10;[FINAL]&#10;Сними её."></textarea>
-
-      <div class="extra-drawer" id="extraDrawer">
-        <input class="extra-input" id="captionText" type="text" placeholder="Подпись (caption) и #хэштеги" />
-        <input class="extra-input mono-num" id="durationS" type="number" min="0" max="600" step="1" value="0" title="Длительность Reels (сек.)" placeholder="сек." />
-      </div>
-
-      <div class="toolbar">
-        <div class="pills" id="formatPills">
-          <button type="button" class="pill active" data-val="carousel">Карусель</button>
-          <button type="button" class="pill" data-val="reel">Reels</button>
-          <button type="button" class="pill" data-val="image">Фото</button>
+<main>
+  <section id="view-studio" class="view active">
+    <div class="studio">
+      <div class="pane-left">
+        <div class="editor-surface">
+          <div class="canvas-head">
+            <div class="struct-pills" id="structPills">
+              <span class="struct-pill" id="pillHook">HOOK</span>
+              <span class="struct-pill" id="pillSlides">0 слайдов</span>
+              <span class="struct-pill" id="pillFinal">FINAL</span>
+            </div>
+            <span class="num" id="charCount">0 симв.</span>
+          </div>
+          <label for="draftText" class="sr-only">Текст поста или слайдов</label>
+          <textarea class="canvas-area" id="draftText" aria-label="Текст поста или слайдов" placeholder="[HOOK]&#10;Ты не устал от людей.&#10;Ты устал притворяться.&#10;&#10;[1]&#10;Каждый день ты надеваешь маску...&#10;&#10;[FINAL]&#10;Сними её."></textarea>
         </div>
-        <div class="dt-group">
-          <input type="date" id="pubDate" />
-          <input type="time" id="pubTime" value="21:00" />
+
+        <div class="extra-drawer" id="extraDrawer">
+          <label for="captionText" class="sr-only">Подпись и хэштеги</label>
+          <input class="extra-input" id="captionText" type="text" aria-label="Подпись и хэштеги" placeholder="Подпись (caption) и #хэштеги" />
+          <label for="durationS" class="sr-only">Длительность Reels в секундах</label>
+          <input class="extra-input" id="durationS" type="number" min="0" max="600" step="1" value="0" aria-label="Длительность Reels в секундах" title="Длительность Reels (сек.)" placeholder="сек." />
         </div>
-        <div class="tb-spacer"></div>
-        <button type="button" class="tb-toggle" id="extraToggle">Подпись</button>
-        <button type="button" class="eval-btn" id="submitBtn">Оценить <span class="kbd">⌘↵</span></button>
+
+        <div class="toolbar">
+          <div class="seg" id="formatPills" role="group" aria-label="Формат публикации">
+            <div class="seg-thumb" id="segThumb"></div>
+            <button type="button" class="pill active" data-val="carousel" data-idx="0">Карусель</button>
+            <button type="button" class="pill" data-val="reel" data-idx="1">Reels</button>
+            <button type="button" class="pill" data-val="image" data-idx="2">Фото</button>
+          </div>
+          <div class="dt-group">
+            <label for="pubDate" class="sr-only">Дата публикации</label>
+            <input type="date" id="pubDate" aria-label="Дата публикации" />
+            <label for="pubTime" class="sr-only">Время публикации</label>
+            <input type="time" id="pubTime" value="21:00" aria-label="Время публикации" />
+          </div>
+          <div class="tb-spacer"></div>
+          <button type="button" class="tb-toggle" id="extraToggle">Подпись</button>
+          <button type="button" class="eval-btn" id="submitBtn">
+            <span class="stale-dot" aria-hidden="true"></span>
+            <span>Оценить</span>
+            <span class="kbd" id="kbdHint">Ctrl+↵</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="pane-right" id="resultPane">
+        <div class="surface-card empty-card">
+          <h2>Редакционный стенд</h2>
+          <p>Вставь текст слева и нажми «Оценить». Чтобы сравнить два варианта, зафиксируй первый как базу и меняй хук, стиль или время.</p>
+          <button type="button" class="ghost-btn" id="sampleBtn">Вставить пример</button>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div class="pane-right" id="resultPane">
-      <div class="card empty-card">
-        <h2>Редакционный стенд</h2>
-        <p>Вставь текст слева и нажми «Оценить». Чтобы сравнить два варианта, зафиксируй первый как базу и меняй хук, стиль или время.</p>
-        <button class="ghost-btn" id="sampleBtn">Вставить пример</button>
+  <section id="view-audit" class="view">
+    <div class="audit-wrap">
+      <div class="audit-head">
+        <h2>Проверка модели</h2>
+        <p id="auditMeta">Загрузка...</p>
       </div>
+      <div class="health-grid" id="healthGrid"></div>
+      <div class="audit-grid" id="auditGrid"></div>
     </div>
-  </div>
-</section>
-
-<section id="view-audit" class="view">
-  <div class="audit-wrap">
-    <div class="audit-head">
-      <h2>Проверка модели</h2>
-      <p id="auditMeta">Загрузка…</p>
-    </div>
-    <div class="health-grid" id="healthGrid"></div>
-    <div class="audit-grid" id="auditGrid"></div>
-  </div>
-</section>
+  </section>
+</main>
 
 <script>
 (() => {
   const $ = (sel) => document.querySelector(sel);
+  const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform || "");
+  $("#kbdHint").textContent = isMac ? "⌘↵" : "Ctrl+↵";
+
   let mediaType = "carousel";
   let lastResult = null;
   let baselineA = null;
@@ -777,11 +943,15 @@
     });
   });
 
+  // Segmented control sliding thumb
   document.querySelectorAll("#formatPills .pill").forEach((p) => {
     p.addEventListener("click", () => {
       document.querySelectorAll("#formatPills .pill").forEach((x) => x.classList.remove("active"));
       p.classList.add("active");
       mediaType = p.dataset.val;
+      const idx = Number(p.dataset.idx || 0);
+      $("#segThumb").style.transform = `translateX(${idx * 100}%)`;
+      markDirty();
     });
   });
 
@@ -790,14 +960,42 @@
     $("#extraToggle").classList.toggle("active", open);
   });
 
+  function updateStructure(text) {
+    $("#charCount").textContent = `${text.length} симв.`;
+    const hasHook = /^\s*\[HOOK\]/im.test(text);
+    const hasFinal = /^\s*\[FINAL\]/im.test(text);
+    const slides = (text.match(/^\s*\[\d+\]/gm) || []).length;
+    $("#pillHook").classList.toggle("on", hasHook);
+    $("#pillFinal").classList.toggle("on", hasFinal);
+    $("#pillSlides").textContent = `${slides} ${slides === 1 ? "слайд" : (slides >= 2 && slides <= 4 ? "слайда" : "слайдов")}`;
+    $("#pillSlides").classList.toggle("on", slides > 0);
+  }
+
+  function markDirty() {
+    if (!lastResult) return;
+    $("#resultPane").classList.add("stale");
+    $("#submitBtn").classList.add("dirty");
+  }
+
+  function clearDirty() {
+    $("#resultPane").classList.remove("stale");
+    $("#submitBtn").classList.remove("dirty");
+  }
+
   $("#draftText").addEventListener("input", (e) => {
-    $("#charCount").textContent = `${e.target.value.length} симв.`;
+    updateStructure(e.target.value);
+    markDirty();
+  });
+  ["captionText", "durationS", "pubDate", "pubTime"].forEach((id) => {
+    $("#" + id).addEventListener("input", markDirty);
+    $("#" + id).addEventListener("change", markDirty);
   });
 
   $("#sampleBtn").addEventListener("click", () => {
-    $("#draftText").value =
-      "[HOOK]\nТы не устал от людей.\nТы устал притворяться.\n\n[1]\nМы годами учимся быть удобными — кивать, соглашаться, сглаживать углы.\n\n[FINAL]\nПопробуй завтра сказать «нет» и ничего не объяснять.";
-    $("#charCount").textContent = `${$("#draftText").value.length} симв.`;
+    const sample =
+      "[HOOK]\nТы не устал от людей.\nТы устал притворяться.\n\n[1]\nМы годами учимся быть удобными, кивать, соглашаться и сглаживать углы.\n\n[FINAL]\nПопробуй завтра сказать «нет» и ничего не объяснять.";
+    $("#draftText").value = sample;
+    updateStructure(sample);
     runPredict();
   });
 
@@ -810,7 +1008,6 @@
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  // Logarithmic position in [0.4, 2.5] -> [12, 368] px on SVG width 380
   function multToX(m) {
     const lo = Math.log(0.4), hi = Math.log(2.5);
     const clamped = Math.max(0.4, Math.min(2.5, m));
@@ -825,9 +1022,27 @@
     return map;
   }
 
+  function animateNumber(el, fromVal, toVal, formatter) {
+    if (!el) return;
+    if (reducedMotion || Math.abs(toVal - fromVal) < 0.002) {
+      el.textContent = formatter(toVal);
+      return;
+    }
+    const start = performance.now();
+    const dur = 360;
+    function step(now) {
+      const t = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = formatter(fromVal + (toVal - fromVal) * eased);
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
   async function runPredict() {
     const text = $("#draftText").value.trim();
     if (!text) return;
+    const prevMult = lastResult ? lastResult.multiplier : 1.0;
     const btn = $("#submitBtn");
     const pane = $("#resultPane");
     btn.disabled = true;
@@ -847,33 +1062,38 @@
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.detail || "Ошибка сервера");
       lastResult = data;
-      renderResult(data);
+      clearDirty();
+      renderResult(data, prevMult);
     } catch (err) {
-      pane.innerHTML = `<div class="card"><div class="ood-banner">${esc(err.message)}</div></div>`;
+      pane.innerHTML = `<div class="surface-card"><div class="warn-banner neg">${esc(err.message)}</div></div>`;
     } finally {
       btn.disabled = false;
       pane.classList.remove("loading");
     }
   }
 
-  function renderResult(r) {
+  function renderResult(r, prevMult) {
     lastBrief = r.llm_brief || "";
-    const tone = r.verdict_level === "strong" ? "tone-pos" : (r.verdict_level === "weak" ? "tone-neg" : "tone-neu");
     const nov = r.novelty || { level: "low", label_ru: "Знакомый формат", distance: 0 };
+    const untrusted = Boolean(r.input_warning) || nov.level === "high";
+    const tone = untrusted
+      ? "tone-neu"
+      : (r.verdict_level === "strong" ? "tone-pos" : (r.verdict_level === "weak" ? "tone-neg" : "tone-neu"));
     const oodTip = `Новизна темы относительно прошлых постов (дистанция ${Number(nov.distance).toFixed(2)})`;
-    const oodWarn = nov.level === "high" && nov.warning ? `<div class="ood-banner">${esc(nov.warning)}</div>` : "";
-    const inputWarn = r.input_warning ? `<div class="ood-banner" style="background:var(--amber-soft);color:var(--amber);border-color:rgba(226,180,107,0.28)">${esc(r.input_warning)}</div>` : "";
+    const oodWarn = nov.level === "high" && nov.warning ? `<div class="warn-banner neg">${esc(nov.warning)}</div>` : "";
+    const inputWarn = r.input_warning ? `<div class="warn-banner amber">${esc(r.input_warning)}</div>` : "";
 
-    // Spectrum Gauge SVG
     const xZero = multToX(1.0);
     const xLo = multToX(r.mult_low);
     const xHi = multToX(r.mult_high);
     const xCur = multToX(r.multiplier);
-    const dotColor = r.verdict_level === "strong" ? "var(--pos)" : (r.verdict_level === "weak" ? "var(--neg)" : "var(--ink)");
+    const dotColor = untrusted
+      ? "var(--muted)"
+      : (r.verdict_level === "strong" ? "var(--pos-muted)" : (r.verdict_level === "weak" ? "var(--neg)" : "var(--ink)"));
 
     const baseMarker = baselineA
-      ? `<circle cx="${multToX(baselineA.multiplier).toFixed(1)}" cy="22" r="5" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.8" />
-         <line x1="${multToX(baselineA.multiplier).toFixed(1)}" y1="22" x2="${xCur.toFixed(1)}" y2="22" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.6" />`
+      ? `<circle cx="${multToX(baselineA.multiplier).toFixed(1)}" cy="22" r="4.8" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6" />
+         <line x1="${multToX(baselineA.multiplier).toFixed(1)}" y1="22" x2="${xCur.toFixed(1)}" y2="22" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.55" />`
       : "";
 
     const abBar = baselineA
@@ -889,12 +1109,11 @@
         })()
       : "";
 
-    // Factor rows (+ optional A/B delta)
     const baseMap = baselineA ? factorMap(baselineA) : null;
     const factors = [...(r.top_positive || []), ...(r.top_negative || [])];
     const maxAbs = Math.max(10, ...factors.map((f) => Math.abs(f.pct_impact)));
 
-    const rowsHtml = factors.map((f) => {
+    const rowsHtml = factors.map((f, idx) => {
       const isPos = f.pct_impact >= 0;
       const w = Math.min(48, (Math.abs(f.pct_impact) / maxAbs) * 48);
       const left = isPos ? 50 : 50 - w;
@@ -905,57 +1124,69 @@
       if (baseMap) {
         const diff = f.pct_impact - (baseMap[f.feature] ?? 0);
         const cls = diff > 0.4 ? "tone-pos" : (diff < -0.4 ? "tone-neg" : "tone-neu");
-        const txt = Math.abs(diff) < 0.4 ? "—" : `${diff >= 0 ? "+" : ""}${diff.toFixed(0)}%`;
-        deltaCell = `<div class="shap-delta ${cls}" title="Сдвиг относительно Базы A">${txt}</div>`;
+        const txt = Math.abs(diff) < 0.4 ? ":" : `${diff >= 0 ? "+" : ""}${diff.toFixed(0)}%`;
+        deltaCell = `<span class="shap-delta ${cls}">${Math.abs(diff) < 0.4 ? "·" : txt}</span>`;
       }
       return `
-        <div class="shap-row" onclick="this.classList.toggle('open')">
-          <div class="shap-main ${baseMap ? "with-delta" : ""}">
-            <div class="shap-name"><span class="shap-caret">▸</span><span>${esc(f.label)}</span></div>
-            <div class="shap-track">
-              <div class="shap-zero"></div>
-              <div class="shap-bar ${isPos ? "pos" : "neg"}" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%"></div>
-            </div>
-            <div class="shap-pct ${isPos ? "tone-pos" : "tone-neg"}">${isPos ? "+" : ""}${f.pct_impact.toFixed(0)}%</div>
+        <div class="shap-item" data-delay="${idx * 28}">
+          <button type="button" class="shap-trigger ${baseMap ? "with-delta" : ""}" aria-expanded="false">
+            <span class="shap-name"><span class="shap-caret" aria-hidden="true">▸</span><span>${esc(f.label)}</span></span>
+            <span class="shap-track" aria-hidden="true">
+              <span class="shap-zero"></span>
+              <span class="shap-bar-wrap" style="left:${left.toFixed(1)}%;width:${w.toFixed(1)}%">
+                <span class="shap-bar ${isPos ? "pos" : "neg"}" style="display:block"></span>
+              </span>
+            </span>
+            <span class="shap-pct ${isPos ? "tone-pos" : "tone-neg"}">${isPos ? "+" : ""}${f.pct_impact.toFixed(0)}%</span>
             ${deltaCell}
+          </button>
+          <div class="shap-collapse">
+            <div class="shap-collapse-inner">
+              <div class="shap-details">${dets || '<div class="sub-item"><span>Суммарный эффект группы</span></div>'}</div>
+            </div>
           </div>
-          <div class="shap-details">${dets || '<div class="sub-item"><span>Суммарный эффект группы</span></div>'}</div>
         </div>`;
     }).join("");
 
     $("#resultPane").innerHTML = `
-      <div class="card">
+      <div class="surface-card">
         <div class="gauge-head">
           <div>
-            <div class="mult-wrap">
-              <span class="hero-mult ${tone}">×${r.multiplier.toFixed(2)}</span>
+            <div class="mult-wrap ${untrusted ? "dimmed" : ""}">
+              <span class="hero-mult ${tone}" id="heroMult">×${r.multiplier.toFixed(2)}</span>
               <span class="hero-verdict ${tone}">${esc(r.verdict)} (${r.pct_vs_median >= 0 ? "+" : ""}${r.pct_vs_median.toFixed(0)}%)</span>
             </div>
-            <div style="margin-top:8px">
+            <div class="meta-pills">
               <span class="ood-pill ${esc(nov.level)}" title="${esc(oodTip)}">${esc(nov.label_ru)}</span>
+              <span class="stale-pill">Черновик изменён</span>
             </div>
           </div>
-          <button type="button" class="ghost-btn ${baselineA ? "pinned" : ""}" id="pinBaseBtn">${baselineA ? "Обновить базу" : "Зафиксировать как базу"}</button>
+          <button type="button" class="ghost-btn ${baselineA ? "pinned" : ""}" id="pinBaseBtn">
+            <span class="pin-dot" aria-hidden="true"></span>
+            <span>${baselineA ? "Обновить базу" : "Зафиксировать как базу"}</span>
+          </button>
         </div>
         ${abBar}
-        <svg class="spectrum-svg" viewBox="0 0 380 56" aria-label="Спектр прогноза">
+        <svg class="spectrum-svg ${untrusted ? "dimmed" : ""}" viewBox="0 0 380 54" aria-label="Спектр прогноза">
           <rect x="12" y="19" width="356" height="6" rx="3" fill="var(--surface-2)" />
           <rect x="${xLo.toFixed(1)}" y="16" width="${Math.max(4, xHi - xLo).toFixed(1)}" height="12" rx="6" fill="var(--muted)" opacity="0.22" />
           <line x1="${xZero.toFixed(1)}" y1="10" x2="${xZero.toFixed(1)}" y2="34" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="2 2" />
           ${baseMarker}
-          <circle cx="${xCur.toFixed(1)}" cy="22" r="6" fill="${dotColor}" stroke="var(--surface)" stroke-width="2" />
-          <text class="sp-lbl" x="12" y="49">Слабее</text>
-          <text class="sp-num" x="${xZero.toFixed(1)}" y="49" text-anchor="middle">×1.0</text>
-          <text class="sp-lbl" x="368" y="49" text-anchor="end">Сильнее</text>
+          <g class="sp-marker" style="transform: translateX(${xCur.toFixed(1)}px)">
+            <circle cx="0" cy="22" r="6" fill="${dotColor}" stroke="var(--surface)" stroke-width="2" />
+          </g>
+          <text class="sp-lbl" x="12" y="48">Слабее</text>
+          <text class="sp-num" x="${xZero.toFixed(1)}" y="48" text-anchor="middle">×1.0</text>
+          <text class="sp-lbl" x="368" y="48" text-anchor="end">Сильнее</text>
         </svg>
         ${oodWarn}
         ${inputWarn}
       </div>
 
-      <div class="card">
+      <div class="surface-card">
         <div class="card-head">
           <span class="card-title">Факторы прогноза</span>
-          <span class="card-hint">${baseMap ? "Δ к Базе A · клик — детали" : "Клик — детали"}</span>
+          <span class="card-hint">${baseMap ? "Δ к Базе A · клик для деталей" : "Клик для деталей"}</span>
         </div>
         <div>${rowsHtml}</div>
       </div>
@@ -967,14 +1198,33 @@
       <pre class="brief-pre" id="briefPre">${esc(lastBrief)}</pre>
     `;
 
+    animateNumber($("#heroMult"), prevMult ?? r.multiplier, r.multiplier, (v) => `×${v.toFixed(2)}`);
+
+    // Stagger factor bars
+    requestAnimationFrame(() => {
+      document.querySelectorAll(".shap-item").forEach((el) => {
+        const delay = Number(el.dataset.delay || 0);
+        setTimeout(() => el.classList.add("shown"), reducedMotion ? 0 : delay);
+      });
+    });
+
+    // Accessible accordion buttons
+    document.querySelectorAll(".shap-trigger").forEach((trig) => {
+      trig.addEventListener("click", () => {
+        const item = trig.closest(".shap-item");
+        const isOpen = item.classList.toggle("open");
+        trig.setAttribute("aria-expanded", String(isOpen));
+      });
+    });
+
     $("#pinBaseBtn").addEventListener("click", () => {
       baselineA = JSON.parse(JSON.stringify(lastResult));
-      renderResult(lastResult);
+      renderResult(lastResult, lastResult.multiplier);
     });
     if ($("#resetBaseBtn")) {
       $("#resetBaseBtn").addEventListener("click", () => {
         baselineA = null;
-        renderResult(lastResult);
+        renderResult(lastResult, lastResult.multiplier);
       });
     }
     $("#copyBriefBtn").addEventListener("click", async () => {
@@ -1041,54 +1291,43 @@
       <div class="health-card">
         <div class="health-top">
           <span class="health-k">Spearman (тест)</span>
-          <span class="info-tip" title="> +0.10 рабочий сигнал, > +0.20 сильный, > +0.60 возможна утечка">?</span>
+          <span class="info-tip" title="Выше +0.10: рабочий сигнал. Выше +0.20: сильный. Выше +0.60: риск утечки.">?</span>
         </div>
         <div class="health-v">${spVal >= 0 ? "+" : ""}${spVal.toFixed(3)}</div>
-        <div class="health-foot">
-          <span class="health-ref">база 0.000</span>
-          ${spBadge}
-        </div>
+        <div class="health-foot"><span class="health-ref">база 0.000</span>${spBadge}</div>
       </div>
       <div class="health-card">
         <div class="health-top">
           <span class="health-k">MAE (тест)</span>
-          <span class="info-tip" title="Оценивается только в паре со Spearman: должен быть ниже базовой медианы">?</span>
+          <span class="info-tip" title="Оценивается в паре со Spearman: должен быть ниже базовой медианы.">?</span>
         </div>
         <div class="health-v">${maeVal.toFixed(3)}</div>
-        <div class="health-foot">
-          <span class="health-ref">база ${maeRef.toFixed(3)}</span>
-          ${maeBadge}
-        </div>
+        <div class="health-foot"><span class="health-ref">база ${maeRef.toFixed(3)}</span>${maeBadge}</div>
       </div>
       <div class="health-card">
         <div class="health-top">
           <span class="health-k">Brier (калибровка)</span>
-          <span class="info-tip" title="Ниже 0.221 — вероятности точнее константы 33%">?</span>
+          <span class="info-tip" title="Ниже 0.221: вероятности точнее константы 33%.">?</span>
         </div>
         <div class="health-v">${brierVal.toFixed(3)}</div>
-        <div class="health-foot">
-          <span class="health-ref">база ${brierRef.toFixed(3)}</span>
-          ${brierBadge}
-        </div>
+        <div class="health-foot"><span class="health-ref">база ${brierRef.toFixed(3)}</span>${brierBadge}</div>
       </div>
       <div class="health-card">
         <div class="health-top">
           <span class="health-k">Рабочие признаки</span>
-          <span class="info-tip" title="Доля признаков, реально улучшающих Spearman на тесте">?</span>
+          <span class="info-tip" title="Доля признаков, реально улучшающих Spearman на тесте.">?</span>
         </div>
         <div class="health-v">${posFeats} / ${totalFeats}</div>
-        <div class="health-foot">
-          <span class="health-ref">ΔSpearman &gt; 0</span>
-          ${featBadge}
-        </div>
+        <div class="health-foot"><span class="health-ref">ΔSpearman &gt; 0</span>${featBadge}</div>
       </div>
     `;
 
     const permRows = permList.map((r) => {
       const works = r.delta_spearman > 0.002;
       const badge = works ? `<span class="badge-ok">Работает</span>` : `<span class="badge-noise">Шум</span>`;
+      const cleanLabel = String(r.label).replace("Акценты [ ]/( )/{ }", "Акценты в тексте");
       return `<tr>
-        <td>${esc(r.label)}</td>
+        <td>${esc(cleanLabel)}</td>
         <td class="perm-num">${Number(r.mean_abs_shap).toFixed(4)}</td>
         <td class="perm-num ${r.delta_spearman > 0 ? "tone-pos" : "tone-neg"}">${r.delta_spearman >= 0 ? "+" : ""}${Number(r.delta_spearman).toFixed(4)}</td>
         <td style="text-align:right">${badge}</td>
@@ -1099,16 +1338,18 @@
     const expMax = Math.max(0.25, ...exps.map((e) => Math.max(Math.abs(e.tg_cv_spearman), Math.abs(e.test_spearman))));
     const expBars = exps.map((e, i) => {
       const y = i * 30 + 12;
-      const zeroX = 210;
-      const scale = 150 / expMax;
+      const zeroX = 195;
+      const scale = 135 / expMax;
       const cvW = Math.abs(e.tg_cv_spearman) * scale;
       const teW = Math.abs(e.test_spearman) * scale;
       const label = STAGE_LABELS[e.exp_id] || e.exp_id;
+      const cvFmt = `${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(2)}`;
+      const teFmt = `${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(2)}`;
       return `
-        <text class="svg-lbl" x="0" y="${y + 11}">${esc(label)}</text>
+        <text class="svg-lbl" x="0" y="${y + 12}">${esc(label)}</text>
         <rect x="${e.tg_cv_spearman >= 0 ? zeroX : zeroX - cvW}" y="${y}" width="${cvW}" height="8" rx="2" fill="#7d8c85" opacity="0.82"/>
-        <rect x="${e.test_spearman >= 0 ? zeroX : zeroX - teW}" y="${y + 10}" width="${teW}" height="8" rx="2" fill="var(--pos)"/>
-        <text class="svg-val" x="${Math.max(zeroX + teW, zeroX + cvW) + 8}" y="${y + 17}">${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(3)}</text>`;
+        <rect x="${e.test_spearman >= 0 ? zeroX : zeroX - teW}" y="${y + 10}" width="${teW}" height="8" rx="2" fill="var(--pos-muted)"/>
+        <text class="svg-val" x="${Math.max(zeroX + teW, zeroX + cvW) + 8}" y="${y + 14}">${cvFmt} / ${teFmt}</text>`;
     }).join("");
 
     const slots = a.time_slots || [];
@@ -1116,15 +1357,15 @@
     const tsMax = Math.max(1.5, ...slots.map((s) => s.median_mult));
     const tsBars = slots.map((s, i) => {
       const y = i * 30 + 10;
-      const w = (s.median_mult / tsMax) * 230;
-      const lbl = s.low_sample ? `${s.label} (${s.n} · мало данных)` : `${s.label} (${s.n})`;
-      const fill = s.low_sample ? "#5f5e5a" : (s.median_mult >= 1 ? "var(--pos)" : "#7d8c85");
+      const w = (s.median_mult / tsMax) * 200;
+      const lbl = s.low_sample ? `${s.label} (${s.n} · мало)` : `${s.label} (${s.n})`;
+      const fill = s.low_sample ? "#6e6e73" : (s.median_mult >= 1 ? "var(--pos-muted)" : "#7d8c85");
       return `
         <text class="svg-lbl" x="0" y="${y + 13}">${esc(lbl)}</text>
-        <rect x="165" y="${y + 2}" width="${(w * 0.88).toFixed(1)}" height="14" rx="2" fill="${fill}" opacity="${s.low_sample ? "0.45" : "0.85"}"/>
-        <text class="svg-val" x="${(171 + w * 0.88).toFixed(1)}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>`;
+        <rect x="155" y="${y + 2}" width="${w.toFixed(1)}" height="14" rx="3" fill="${fill}" opacity="${s.low_sample ? "0.42" : "0.86"}"/>
+        <text class="svg-val" x="${(162 + w).toFixed(1)}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>`;
     }).join("");
-    const oneX = 165 + (1.0 / tsMax) * 230 * 0.88;
+    const oneX = 155 + (1.0 / tsMax) * 200;
 
     const resids = a.oof_residuals || [];
     const bins = 20, minR = -2.2, maxR = 2.8;
@@ -1135,18 +1376,18 @@
       counts[idx]++;
     });
     const maxC = Math.max(1, ...counts);
-    const xOf = (v) => 12 + ((v - minR) / (maxR - minR)) * 390;
+    const xOf = (v) => 36 + ((v - minR) / (maxR - minR)) * 372;
     const rBars = counts.map((c, i) => {
-      const h = (c / maxC) * 110;
-      return `<rect x="${(12 + (i / bins) * 390).toFixed(1)}" y="${(122 - h).toFixed(1)}" width="${(390 / bins - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="#7d8c85" opacity="0.78"/>`;
+      const h = (c / maxC) * 102;
+      return `<rect class="svg-bar-grow" style="animation-delay:${i * 18}ms" x="${(36 + (i / bins) * 372).toFixed(1)}" y="${(118 - h).toFixed(1)}" width="${(372 / bins - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#7d8c85" opacity="0.78"/>`;
     }).join("");
-    const q15x = xOf(a.res_q15), q85x = xOf(a.res_q85);
+    const q15x = xOf(a.res_q15), q85x = xOf(a.res_q85), zX = xOf(0.0);
 
     $("#auditGrid").innerHTML = `
       <div class="panel full">
         <div class="panel-title-row">
           <h3>Важность признаков</h3>
-          <span class="info-tip" title="Сравнение среднего вклада (SHAP) и падения Spearman при перемешивании признака на тесте. ΔSpearman > 0 — признак реально помогает.">?</span>
+          <span class="info-tip" title="Сравнение среднего вклада (SHAP) и падения Spearman при перемешивании на тесте. ΔSpearman > 0: признак помогает.">?</span>
         </div>
         <table class="perm-table">
           <thead><tr><th>Признак</th><th style="text-align:right">Вклад</th><th style="text-align:right">ΔSpearman</th><th style="text-align:right">Статус</th></tr></thead>
@@ -1157,14 +1398,14 @@
       <div class="panel">
         <div class="panel-title-row">
           <h3>Качество по этапам</h3>
-          <span class="info-tip" title="Ранговая корреляция Spearman на кросс-валидации и на отложенном будущем тесте.">?</span>
+          <span class="info-tip" title="Ранговая корреляция Spearman на CV и на отложенном будущем тесте (CV / Тест).">?</span>
         </div>
         <div class="legend-inline">
           <span><span class="legend-dot" style="background:#7d8c85"></span>CV</span>
-          <span><span class="legend-dot" style="background:var(--pos)"></span>Тест</span>
+          <span><span class="legend-dot" style="background:var(--pos-muted)"></span>Тест</span>
         </div>
         <svg class="svg-chart" viewBox="0 0 420 ${expSvgH}">
-          <line x1="210" y1="4" x2="210" y2="${expSvgH - 8}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+          <line x1="195" y1="4" x2="195" y2="${expSvgH - 8}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
           ${expBars}
         </svg>
       </div>
@@ -1172,10 +1413,10 @@
       <div class="panel">
         <div class="panel-title-row">
           <h3>Охват по времени суток</h3>
-          <span class="info-tip" title="Медианный множитель охвата к норме канала (пунктир — ×1.0).">?</span>
+          <span class="info-tip" title="Сглаженный медианный множитель охвата к норме канала (пунктир: ×1.0).">?</span>
         </div>
         <svg class="svg-chart" viewBox="0 0 420 ${tsSvgH}">
-          <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
+          <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--muted)" opacity="0.65" stroke-dasharray="3 3"/>
           ${tsBars}
         </svg>
       </div>
@@ -1183,13 +1424,17 @@
       <div class="panel full">
         <div class="panel-title-row">
           <h3>Распределение ошибок (CV)</h3>
-          <span class="info-tip" title="Ошибки прогноза на кросс-валидации. Выделенная область покрывает 70% наблюдений и формирует коридор прогноза.">?</span>
+          <span class="info-tip" title="Ошибки прогноза на кросс-валидации. Выделенная область покрывает 70% наблюдений и задаёт коридор прогноза.">?</span>
         </div>
-        <svg class="svg-chart" viewBox="0 0 420 144">
-          <rect x="${q15x.toFixed(1)}" y="6" width="${(q85x - q15x).toFixed(1)}" height="116" fill="var(--pos)" opacity="0.14"/>
+        <svg class="svg-chart" viewBox="0 0 420 148">
+          <rect x="${q15x.toFixed(1)}" y="12" width="${(q85x - q15x).toFixed(1)}" height="106" fill="var(--pos-muted)" opacity="0.12" rx="4"/>
+          <line x1="${zX.toFixed(1)}" y1="12" x2="${zX.toFixed(1)}" y2="118" stroke="var(--muted)" opacity="0.55" stroke-dasharray="3 3"/>
           ${rBars}
-          <text class="svg-lbl" x="${q15x.toFixed(1)}" y="138">${Number(a.res_q15).toFixed(2)}</text>
-          <text class="svg-lbl" x="${(q85x - 20).toFixed(1)}" y="138">${Number(a.res_q85).toFixed(2)}</text>
+          <text class="svg-lbl" x="28" y="22" text-anchor="end">${maxC}</text>
+          <text class="svg-lbl" x="28" y="118" text-anchor="end">0</text>
+          <text class="svg-lbl" x="${q15x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q15).toFixed(2)}</text>
+          <text class="svg-lbl" x="${zX.toFixed(1)}" y="136" text-anchor="middle">0</text>
+          <text class="svg-lbl" x="${q85x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q85).toFixed(2)}</text>
         </svg>
       </div>
     `;

@@ -44,7 +44,7 @@ def detect_gibberish(text: str) -> str | None:
         vowel_ratio = len(_VOWELS_RE.findall("".join(letters))) / len(letters)
         if vowel_ratio < 0.18:
             return "Похоже на случайный набор символов (мало гласных) — прогноз ненадёжен."
-        if len(letters) >= 10 and len(set(letters)) / len(letters) < 0.25:
+        if 10 <= len(letters) <= 35 and len(set(letters)) / len(letters) < 0.25:
             return "Очень низкое разнообразие символов — похоже на тестовый или шаблонный ввод."
     return None
 

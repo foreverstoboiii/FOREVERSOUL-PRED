@@ -10,3 +10,4 @@ configs/config.yaml
 reports/match_report.md
 reports/*.html
 *.egg-info/
+.unslop-anything/
