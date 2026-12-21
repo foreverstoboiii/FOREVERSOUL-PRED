@@ -144,7 +144,7 @@
   /* Topbar */
   .topbar {
     height: 52px;
-    padding: 0 24px;
+    padding: 0 32px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -831,84 +831,90 @@
     overflow-y: auto;
   }
   .audit-wrap {
+    max-width: 1560px;
     width: 100%;
     height: 100%;
-    padding: 14px 24px 16px 24px;
+    margin: 0 auto;
+    padding: 18px 32px 22px 32px;
     display: flex;
     flex-direction: column;
   }
   .telemetry-bar {
     flex: 0 0 auto;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 16px;
-    padding: 0 0 12px 0;
-    margin-bottom: 12px;
+    gap: 24px;
+    padding: 2px 0 16px 0;
+    margin-bottom: 16px;
     border-bottom: 1px solid var(--line);
   }
   .telemetry-metrics {
     display: flex;
-    align-items: center;
-    gap: 20px;
+    align-items: flex-end;
+    gap: 28px;
     min-width: 0;
   }
-  .telemetry-hero {
+  .telemetry-item {
     display: flex;
-    align-items: baseline;
-    gap: 10px;
+    flex-direction: column;
+    gap: 5px;
   }
-  .telemetry-hero .t-label {
-    font-size: 0.74rem;
+  .t-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .t-label {
+    font-size: 0.72rem;
     font-weight: 500;
     color: var(--muted);
+    letter-spacing: 0.01em;
+  }
+  .t-body {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
   }
   .telemetry-hero .t-val {
-    font-size: 1.55rem;
+    font-size: 1.72rem;
     font-weight: 600;
     letter-spacing: -0.03em;
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
-  .telemetry-hero .t-ref {
-    font-size: 0.72rem;
+  .telemetry-stat .t-val {
+    font-size: 1.20rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-ref {
+    font-size: 0.74rem;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
   .telemetry-sep {
     width: 1px;
-    height: 24px;
+    height: 34px;
     background: var(--line-strong);
     flex-shrink: 0;
+    align-self: center;
   }
-  .telemetry-stat {
+  .telemetry-meta-wrap {
     display: flex;
-    align-items: baseline;
-    gap: 7px;
-  }
-  .telemetry-stat .t-label {
-    font-size: 0.74rem;
-    font-weight: 500;
-    color: var(--muted);
-  }
-  .telemetry-stat .t-val {
-    font-size: 1.02rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  .telemetry-stat .t-ref {
-    font-size: 0.72rem;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
   }
   .telemetry-meta {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 0.76rem;
-    color: var(--muted);
+    gap: 8px;
+    font-size: 0.80rem;
+    color: var(--ink);
+    opacity: 0.82;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -922,14 +928,14 @@
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1.18fr) minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.24fr) minmax(0, 1fr);
+    gap: 14px;
   }
   .panel {
     background: var(--surface);
     border-radius: var(--radius-lg);
-    padding: 14px 18px;
+    padding: 16px 20px;
     box-shadow: var(--shadow-panel);
     display: flex;
     flex-direction: column;
@@ -948,7 +954,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-bottom: 8px;
+    margin-bottom: 12px;
     flex: 0 0 auto;
   }
   .panel-title-left {
@@ -981,19 +987,111 @@
     flex-shrink: 0;
   }
 
-  .perm-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-  table.perm-table { width: 100%; border-collapse: collapse; font-size: 0.80rem; }
+  .perm-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+  table.perm-table { width: 100%; height: 100%; border-collapse: collapse; font-size: 0.81rem; table-layout: fixed; }
   .perm-table th {
     font-size: 0.71rem;
     font-weight: 500;
     color: var(--muted);
     text-align: left;
-    padding: 2px 8px 7px 0;
+    padding: 0 8px 8px 0;
     border-bottom: 1px solid var(--line-strong);
   }
-  .perm-table td { padding: 4.5px 8px 4.5px 0; border-bottom: 1px solid var(--line); }
+  .perm-table td { padding: 4px 8px 4px 0; border-bottom: 1px solid var(--line); vertical-align: middle; }
   .perm-table tr:last-child td { border-bottom: none; }
+  .perm-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .perm-num { font-variant-numeric: tabular-nums; text-align: right; }
+  .perm-shap-cell { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  .perm-bar-track { flex: 1 1 auto; max-width: 96px; height: 4px; border-radius: 2px; background: var(--well); overflow: hidden; }
+  .perm-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, rgba(139,150,145,0.28), rgba(139,150,145,0.88)); transform-origin: left center; }
+  .perm-bar-fill.pos { background: linear-gradient(90deg, rgba(88,184,125,0.28), rgba(88,184,125,0.92)); }
+
+  .hchart {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .hchart.slots {
+    justify-content: center;
+    gap: 18px;
+  }
+  .hchart-row {
+    display: grid;
+    grid-template-columns: 164px minmax(0, 1fr) 74px;
+    align-items: center;
+    gap: 14px;
+    min-height: 0;
+  }
+  .hchart-lbl {
+    font-size: 0.80rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+    transition: color 150ms ease;
+  }
+  .hchart-val {
+    font-size: 0.76rem;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .hchart-track {
+    position: relative;
+    width: 100%;
+    height: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+  .hchart-track.slot-track {
+    height: 10px;
+    background: var(--well);
+    border-radius: 3px;
+  }
+  .hchart-zero {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    width: 1px;
+    border-left: 1px dashed var(--line-strong);
+    pointer-events: none;
+  }
+  .hchart-zero.slot-ref {
+    border-left-color: var(--muted);
+    opacity: 0.65;
+  }
+  .hchart-lane {
+    position: relative;
+    width: 100%;
+    height: 5px;
+  }
+  .hchart-bar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 1.5px;
+    transition: opacity 150ms ease, filter 150ms ease;
+  }
+  .hchart-bar.pos { background: linear-gradient(90deg, rgba(88,184,125,0.22), rgba(88,184,125,0.92)); border-right: 1.5px solid var(--pos-cap); }
+  .hchart-bar.neg { background: linear-gradient(270deg, rgba(255,105,97,0.22), rgba(255,105,97,0.92)); border-left: 1.5px solid var(--neg-cap); }
+  .hchart-bar.neu-r { background: linear-gradient(90deg, rgba(139,150,145,0.20), rgba(139,150,145,0.88)); border-right: 1.5px solid var(--neu-cap); }
+  .hchart-bar.neu-l { background: linear-gradient(270deg, rgba(139,150,145,0.20), rgba(139,150,145,0.88)); border-left: 1.5px solid var(--neu-cap); }
+  .hchart-bar.low { background: linear-gradient(90deg, rgba(110,110,115,0.16), rgba(110,110,115,0.58)); border-right: 1.5px solid var(--muted); opacity: 0.65; }
+  .hchart-bar.grow-r { transform-origin: left center; }
+  .hchart-bar.grow-l { transform-origin: right center; }
+  .panel.anim-pending .hchart-bar { transform: scaleX(0); }
+  .panel.in-view .hchart-bar { animation: barSlideX 860ms var(--ease-glide) both; }
+  .hchart-row:hover .hchart-bar { filter: brightness(1.18); }
+  .hchart-row:hover .hchart-lbl { color: var(--ink); }
 
   .svg-chart { width: 100%; height: 100%; max-height: 100%; display: block; overflow: visible; }
   .svg-lbl { fill: var(--muted); font-family: inherit; font-size: 10.5px; }
@@ -1042,8 +1140,9 @@
   /* Tablet & Mobile */
   @media (max-width: 1120px) {
     .audit-scroll { height: auto; overflow: visible; }
-    .audit-wrap { height: auto; }
+    .audit-wrap { padding: 16px 20px 32px 20px; height: auto; }
     .audit-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
+    table.perm-table { height: auto; }
     .panel { overflow: visible; }
     .svg-chart { height: auto; }
     .telemetry-bar { flex-wrap: wrap; gap: 10px 16px; }
@@ -1065,6 +1164,8 @@
     .audit-grid { grid-template-columns: 1fr; }
     .telemetry-metrics { flex-wrap: wrap; gap: 10px 16px; }
     .telemetry-sep { display: none; }
+    .telemetry-meta-wrap { align-items: flex-start; }
+    .hchart-row { grid-template-columns: 126px minmax(0, 1fr) 64px; gap: 10px; }
     .audit-wrap { padding: 14px 14px 40px 14px; }
     .reach-v { font-size: 0.78rem; }
   }
@@ -1155,7 +1256,10 @@
       <div class="audit-wrap">
         <div class="telemetry-bar">
           <div class="telemetry-metrics" id="healthGrid"></div>
-          <div class="telemetry-meta" id="auditMeta">Загрузка...</div>
+          <div class="telemetry-meta-wrap">
+            <span class="t-label">Выборка</span>
+            <div class="telemetry-meta" id="auditMeta">Загрузка...</div>
+          </div>
         </div>
         <div class="audit-grid" id="auditGrid"></div>
       </div>
@@ -1647,96 +1751,106 @@
       : `<span class="badge-amber">Есть шум</span>`;
 
     $("#healthGrid").innerHTML = `
-      <div class="telemetry-hero">
-        <span class="t-label">Spearman</span>
-        <span class="t-val">${spVal >= 0 ? "+" : ""}${spVal.toFixed(3)}</span>
-        ${spBadge}
-        <span class="t-ref">база 0.000</span>
-        <span class="info-tip" title="Ранговая корреляция на отложенном будущем тесте. Выше +0.10: рабочий сигнал. Выше +0.20: сильный. Выше +0.60: риск утечки.">?</span>
+      <div class="telemetry-item telemetry-hero">
+        <div class="t-head">
+          <span class="t-label">Spearman (тест)</span>
+          <span class="info-tip" title="Ранговая корреляция на отложенном будущем тесте. Выше +0.10: рабочий сигнал. Выше +0.20: сильный. Выше +0.60: риск утечки.">?</span>
+        </div>
+        <div class="t-body">
+          <span class="t-val">${spVal >= 0 ? "+" : ""}${spVal.toFixed(3)}</span>
+          ${spBadge}
+          <span class="t-ref">база 0.000</span>
+        </div>
       </div>
       <span class="telemetry-sep" aria-hidden="true"></span>
-      <div class="telemetry-stat">
-        <span class="t-label">MAE</span>
-        <span class="t-val ${maeTone}">${maeVal.toFixed(3)}</span>
-        <span class="t-ref">(база ${maeRef.toFixed(3)})</span>
-        <span class="info-tip" title="Средняя абсолютная ошибка в лог-шкале. Оценивается в паре со Spearman: должна быть ниже базовой медианы.">?</span>
+      <div class="telemetry-item telemetry-stat">
+        <div class="t-head">
+          <span class="t-label">MAE (тест)</span>
+          <span class="info-tip" title="Средняя абсолютная ошибка в лог-шкале. Оценивается в паре со Spearman: должна быть ниже базовой медианы.">?</span>
+        </div>
+        <div class="t-body">
+          <span class="t-val ${maeTone}">${maeVal.toFixed(3)}</span>
+          <span class="t-ref">база ${maeRef.toFixed(3)}</span>
+        </div>
       </div>
       <span class="telemetry-sep" aria-hidden="true"></span>
-      <div class="telemetry-stat">
-        <span class="t-label">Brier</span>
-        <span class="t-val ${brierTone}">${brierVal.toFixed(3)}</span>
-        <span class="t-ref">(база ${brierRef.toFixed(3)})</span>
-        <span class="info-tip" title="Калибровка вероятностей попадания в топ-33%. Ниже 0.221: точнее константы 33%.">?</span>
+      <div class="telemetry-item telemetry-stat">
+        <div class="t-head">
+          <span class="t-label">Brier (калибровка)</span>
+          <span class="info-tip" title="Калибровка вероятностей попадания в топ-33%. Ниже 0.221: точнее константы 33%.">?</span>
+        </div>
+        <div class="t-body">
+          <span class="t-val ${brierTone}">${brierVal.toFixed(3)}</span>
+          <span class="t-ref">база ${brierRef.toFixed(3)}</span>
+        </div>
       </div>
     `;
 
+    const maxShap = Math.max(0.001, ...permList.map((r) => Number(r.mean_abs_shap) || 0));
     const permRows = permList.map((r) => {
       const works = r.delta_spearman > 0.002;
       const badge = works ? `<span class="badge-ok">Работает</span>` : `<span class="badge-noise">Шум</span>`;
       const cleanLabel = String(r.label).replace("Акценты [ ]/( )/{ }", "Акценты в тексте");
+      const shapVal = Number(r.mean_abs_shap) || 0;
+      const shapPct = Math.max(3, Math.min(100, (shapVal / maxShap) * 100));
       return `<tr>
-        <td>${esc(cleanLabel)}</td>
-        <td class="perm-num">${Number(r.mean_abs_shap).toFixed(4)}</td>
+        <td class="perm-name" title="${esc(cleanLabel)}">${esc(cleanLabel)}</td>
+        <td class="perm-num"><div class="perm-shap-cell"><div class="perm-bar-track"><div class="perm-bar-fill${works ? " pos" : ""}" style="width:${shapPct.toFixed(1)}%"></div></div><span>${shapVal.toFixed(4)}</span></div></td>
         <td class="perm-num ${r.delta_spearman > 0 ? "tone-pos" : "tone-neg"}">${r.delta_spearman >= 0 ? "+" : ""}${Number(r.delta_spearman).toFixed(4)}</td>
         <td style="text-align:right">${badge}</td>
       </tr>`;
     }).join("");
 
-    const expSvgH = Math.max(170, exps.length * 23 + 14);
-    const expMax = Math.max(0.25, ...exps.map((e) => Math.max(Math.abs(e.tg_cv_spearman), Math.abs(e.test_spearman))));
-    const expBars = exps.map((e, i) => {
-      const y = i * 23 + 6;
-      const zeroX = 195;
-      const scale = 148 / expMax;
-      const cvW = Math.abs(e.tg_cv_spearman) * scale;
-      const teW = Math.abs(e.test_spearman) * scale;
-      const cvX = e.tg_cv_spearman >= 0 ? zeroX : zeroX - cvW;
-      const teX = e.test_spearman >= 0 ? zeroX : zeroX - teW;
-      const cvCapX = e.tg_cv_spearman >= 0 ? zeroX + cvW : zeroX - cvW;
-      const teCapX = e.test_spearman >= 0 ? zeroX + teW : zeroX - teW;
+    const minExp = Math.min(0, ...exps.flatMap((e) => [Number(e.tg_cv_spearman), Number(e.test_spearman)]));
+    const maxExp = Math.max(0.25, ...exps.flatMap((e) => [Number(e.tg_cv_spearman), Number(e.test_spearman)]));
+    const expSpan = Math.max(0.25, maxExp - minExp);
+    const zeroPct = ((-minExp) / expSpan) * 100;
+    const expRowsHtml = exps.map((e, i) => {
+      const cvVal = Number(e.tg_cv_spearman);
+      const teVal = Number(e.test_spearman);
+      const cvW = (Math.abs(cvVal) / expSpan) * 100;
+      const teW = (Math.abs(teVal) / expSpan) * 100;
+      const cvLeft = cvVal >= 0 ? zeroPct : Math.max(0, zeroPct - cvW);
+      const teLeft = teVal >= 0 ? zeroPct : Math.max(0, zeroPct - teW);
       const label = STAGE_LABELS[e.exp_id] || e.exp_id;
-      const cvFmt = `${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(3)}`;
-      const teFmt = `${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(3)}`;
+      const cvFmt = `${cvVal >= 0 ? "+" : ""}${cvVal.toFixed(3)}`;
+      const teFmt = `${teVal >= 0 ? "+" : ""}${teVal.toFixed(3)}`;
       const tip = `${label}\nCV ${cvFmt}   Тест ${teFmt}`;
       return `
-        <g class="chart-hit" data-tip="${esc(tip)}">
-          <rect x="0" y="${y - 2}" width="450" height="20" fill="transparent" />
-          <text class="svg-lbl" x="0" y="${y + 11}">${esc(label)}</text>
-          <g class="${e.tg_cv_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 55}ms">
-            <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="7" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
-            ${cvW > 1 ? `<line x1="${cvCapX.toFixed(1)}" y1="${y}" x2="${cvCapX.toFixed(1)}" y2="${y + 7}" stroke="var(--neu-cap)" stroke-width="1.5"/>` : ""}
-          </g>
-          <g class="${e.test_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 55 + 60}ms">
-            <rect class="hit-bar" x="${teX.toFixed(1)}" y="${y + 9}" width="${teW.toFixed(1)}" height="7" rx="1.5" fill="${e.test_spearman >= 0 ? "url(#gPosR)" : "url(#gNegL)"}" opacity="0.9"/>
-            ${teW > 1 ? `<line x1="${teCapX.toFixed(1)}" y1="${y + 9}" x2="${teCapX.toFixed(1)}" y2="${y + 16}" stroke="${e.test_spearman >= 0 ? "var(--pos-cap)" : "var(--neg-cap)"}" stroke-width="1.5"/>` : ""}
-          </g>
-          <text class="svg-val" x="${(Math.max(zeroX + teW, zeroX + cvW) + 8).toFixed(1)}" y="${y + 12}">${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(2)} / ${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(2)}</text>
-        </g>`;
+        <div class="hchart-row chart-hit" data-tip="${esc(tip)}">
+          <div class="hchart-lbl" title="${esc(label)}">${esc(label)}</div>
+          <div class="hchart-track">
+            <div class="hchart-zero" style="left:${zeroPct.toFixed(2)}%"></div>
+            <div class="hchart-lane">
+              ${cvW > 0.2 ? `<div class="hchart-bar ${cvVal >= 0 ? "neu-r grow-r" : "neu-l grow-l"}" style="left:${cvLeft.toFixed(2)}%;width:${cvW.toFixed(2)}%;animation-delay:${i * 55}ms"></div>` : ""}
+            </div>
+            <div class="hchart-lane">
+              ${teW > 0.2 ? `<div class="hchart-bar ${teVal >= 0 ? "pos grow-r" : "neg grow-l"}" style="left:${teLeft.toFixed(2)}%;width:${teW.toFixed(2)}%;animation-delay:${i * 55 + 60}ms"></div>` : ""}
+            </div>
+          </div>
+          <div class="hchart-val">${cvVal >= 0 ? "+" : ""}${cvVal.toFixed(2)} / ${teVal >= 0 ? "+" : ""}${teVal.toFixed(2)}</div>
+        </div>`;
     }).join("");
 
     const slots = a.time_slots || [];
-    const tsSvgH = Math.max(128, slots.length * 32 + 10);
-    const tsMax = Math.max(1.5, ...slots.map((s) => s.median_mult));
-    const tsBars = slots.map((s, i) => {
-      const y = i * 32 + 6;
-      const w = (s.median_mult / tsMax) * 196;
-      const lbl = s.low_sample ? `${s.label} (${s.n} · мало)` : `${s.label} (${s.n})`;
-      const fill = s.low_sample ? "url(#gLowR)" : (s.median_mult >= 1 ? "url(#gPosR)" : "url(#gNeuR)");
-      const cap = s.low_sample ? "var(--muted)" : (s.median_mult >= 1 ? "var(--pos-cap)" : "var(--neu-cap)");
-      const tip = `${s.label}\n×${s.median_mult.toFixed(2)} к норме   n=${s.n}${s.low_sample ? " (мало данных)" : ""}`;
+    const tsMax = Math.max(1.5, ...slots.map((s) => Number(s.median_mult)));
+    const onePct = (1.0 / tsMax) * 100;
+    const tsRowsHtml = slots.map((s, i) => {
+      const mult = Number(s.median_mult);
+      const wPct = Math.max(0, Math.min(100, (mult / tsMax) * 100));
+      const lbl = s.low_sample ? `${s.label} (${s.n}, мало)` : `${s.label} (${s.n})`;
+      const cls = s.low_sample ? "low" : (mult >= 1 ? "pos" : "neu-r");
+      const tip = `${s.label}\n×${mult.toFixed(2)} к норме   n=${s.n}${s.low_sample ? " (мало данных)" : ""}`;
       return `
-        <g class="chart-hit" data-tip="${esc(tip)}">
-          <rect x="0" y="${y - 2}" width="420" height="24" fill="transparent" />
-          <text class="svg-lbl" x="0" y="${y + 13}">${esc(lbl)}</text>
-          <rect x="155" y="${y + 3}" width="196" height="12" rx="2" fill="var(--well)" />
-          <g class="svg-bar-grow-r" style="animation-delay:${i * 80}ms">
-            <rect class="hit-bar" x="155" y="${y + 3}" width="${w.toFixed(1)}" height="12" rx="1.5" fill="${fill}" opacity="${s.low_sample ? "0.5" : "0.88"}"/>
-            <line x1="${(155 + w).toFixed(1)}" y1="${y + 3}" x2="${(155 + w).toFixed(1)}" y2="${y + 15}" stroke="${cap}" stroke-width="1.5" opacity="${s.low_sample ? "0.6" : "0.95"}"/>
-          </g>
-          <text class="svg-val" x="${(162 + w).toFixed(1)}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>
-        </g>`;
+        <div class="hchart-row chart-hit" data-tip="${esc(tip)}">
+          <div class="hchart-lbl" title="${esc(lbl)}">${esc(lbl)}</div>
+          <div class="hchart-track slot-track">
+            <div class="hchart-bar ${cls} grow-r" style="left:0;width:${wPct.toFixed(2)}%;animation-delay:${i * 80}ms"></div>
+            <div class="hchart-zero slot-ref" style="left:${onePct.toFixed(2)}%"></div>
+          </div>
+          <div class="hchart-val">×${mult.toFixed(2)}</div>
+        </div>`;
     }).join("");
-    const oneX = 155 + (1.0 / tsMax) * 196;
 
     const resids = a.oof_residuals || [];
     const bins = 20, minR = -2.2, maxR = 2.8;
@@ -1782,6 +1896,12 @@
         </div>
         <div class="perm-scroll">
           <table class="perm-table">
+            <colgroup>
+              <col />
+              <col style="width:148px" />
+              <col style="width:88px" />
+              <col style="width:88px" />
+            </colgroup>
             <thead><tr><th>Признак</th><th style="text-align:right">Вклад</th><th style="text-align:right">ΔSpearman</th><th style="text-align:right">Статус</th></tr></thead>
             <tbody>${permRows || '<tr><td colspan="4">Нет данных</td></tr>'}</tbody>
           </table>
@@ -1799,21 +1919,7 @@
             <span><span class="legend-dot" style="background:var(--pos-muted)"></span>Тест</span>
           </div>
         </div>
-        <div class="panel-body-center">
-          <svg class="svg-chart" viewBox="0 0 450 ${expSvgH}">
-            <defs>
-              <linearGradient id="gPosR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.22"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.92"/></linearGradient>
-              <linearGradient id="gNegL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ff6961" stop-opacity="0.22"/><stop offset="100%" stop-color="#ff6961" stop-opacity="0.92"/></linearGradient>
-              <linearGradient id="gNeuR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
-              <linearGradient id="gNeuL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
-              <linearGradient id="gLowR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6e6e73" stop-opacity="0.16"/><stop offset="100%" stop-color="#6e6e73" stop-opacity="0.6"/></linearGradient>
-              <linearGradient id="gHistPos" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.18"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.82"/></linearGradient>
-              <linearGradient id="gHistNeu" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.72"/></linearGradient>
-            </defs>
-            <line x1="195" y1="4" x2="195" y2="${expSvgH - 6}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
-            ${expBars}
-          </svg>
-        </div>
+        <div class="hchart">${expRowsHtml}</div>
       </div>
 
       <div class="panel">
@@ -1826,6 +1932,10 @@
         </div>
         <div class="panel-body-center">
           <svg class="svg-chart" viewBox="0 0 540 162">
+            <defs>
+              <linearGradient id="gHistPos" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.18"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.82"/></linearGradient>
+              <linearGradient id="gHistNeu" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.72"/></linearGradient>
+            </defs>
             <line x1="36" y1="18" x2="526" y2="18" stroke="var(--line)" stroke-width="1"/>
             <line x1="36" y1="74" x2="526" y2="74" stroke="var(--line)" stroke-width="1"/>
             <line x1="36" y1="130" x2="526" y2="130" stroke="var(--line-strong)" stroke-width="1"/>
@@ -1849,12 +1959,7 @@
           </div>
           <div class="panel-meta">норма ×1.0</div>
         </div>
-        <div class="panel-body-center">
-          <svg class="svg-chart" viewBox="0 0 420 ${tsSvgH}">
-            <line x1="${oneX.toFixed(1)}" y1="2" x2="${oneX.toFixed(1)}" y2="${tsSvgH - 6}" stroke="var(--muted)" opacity="0.65" stroke-dasharray="3 3"/>
-            ${tsBars}
-          </svg>
-        </div>
+        <div class="hchart slots">${tsRowsHtml}</div>
       </div>
     `;
 
@@ -1863,7 +1968,7 @@
   }
 
   function observeAuditPanels() {
-    const panels = Array.from(document.querySelectorAll("#auditGrid .panel")).filter((p) => p.querySelector(".svg-chart"));
+    const panels = Array.from(document.querySelectorAll("#auditGrid .panel")).filter((p) => p.querySelector(".svg-chart, .hchart"));
     if (!panels.length) return;
     if (reducedMotion || !window.IntersectionObserver) {
       panels.forEach((p) => p.classList.add("in-view"));
