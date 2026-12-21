@@ -6,4 +6,6 @@ _SRC = str(Path(__file__).resolve().parent / "src")
 if _SRC not in sys.path:
     sys.path.insert(0, _SRC)
 
-import fsp.app.streamlit_app  # noqa: F401, E402
+from fsp.app.streamlit_app import main  # noqa: E402
+
+main()
