@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 
 import pandas as pd
 
@@ -117,16 +118,10 @@ def cmd_train(config_path: str | None) -> int:
 
     dataset_df = pd.read_parquet(ds_path)
     res = train_and_evaluate(dataset_df, cfg)
-    print(f"[train] best model: {res['best_model']}")
+    print(f"[train] best: {res['best_exp']} ({res['best_model']}), Test Brier={res['brier_test']:.3f}")
     print(f"        bundle -> {res['bundle_path']}")
     print(f"        report -> {res['report_path']}")
-    for name in ("naive", "ridge", "catboost_rmse", "catboost_huber", "lightgbm"):
-        cv = res["cv_results"][name]
-        te = res["test_results"][name]
-        print(
-            f"        {name:15s} | CV sp={cv['oof_spearman']:+.3f} mae={cv['oof_mae']:.3f} top33={cv['oof_top33']:.1%} "
-            f"| TEST sp={te['spearman']:+.3f} mae={te['mae']:.3f} top33={te['top33_hit']:.1%}"
-        )
+    print(f"        experiments -> {res['experiments_csv']}")
     return 0
 
 
@@ -137,10 +132,10 @@ def cmd_predict(
     publish_dt: str,
     caption: str,
     duration_s: float,
+    as_json: bool = False,
 ) -> int:
     cfg = load_config(config_path)
     bundle_path = cfg.paths.models_dir / "model_bundle.joblib"
-    # Support escaped \n passed from shell
     text = text.replace("\\n", "\n")
     caption = caption.replace("\\n", "\n")
 
@@ -152,15 +147,23 @@ def cmd_predict(
         duration_s=duration_s,
         bundle_path=bundle_path,
     )
+    if as_json:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+
+    nov = res["novelty"]
     print(f"Вердикт: {res['verdict']} ({res['pct_vs_median']:+.0f}% к обычному охвату формата)")
     print(f"Прогноз к норме: ×{res['multiplier']:.2f} (коридор 70%: ×{res['mult_low']:.2f} – ×{res['mult_high']:.2f})")
-    print(f"Ожидаемый охват: ~{res['est_reach']} (медиана формата: {int(round(res['format_median_reach']))})")
+    print(f"Шанс попасть в топ-33%: {res['hit_prob_top33']:.0f}% | Ожидаемый охват: ~{res['est_reach']}")
+    print(f"Новизна (OOD): {nov['label_ru']} (dist={nov['distance']:.3f})")
+    if nov.get("warning"):
+        print(f"  ! {nov['warning']}")
     print("\nЧто тянет вверх:")
     for f in res["top_positive"]:
-        print(f"  {f['pct_impact']:+.1f}%  {f['label']} ({f['value']})")
+        print(f"  {f['pct_impact']:+.1f}%  {f['label']}")
     print("\nЧто тянет вниз:")
     for f in res["top_negative"]:
-        print(f"  {f['pct_impact']:+.1f}%  {f['label']} ({f['value']})")
+        print(f"  {f['pct_impact']:+.1f}%  {f['label']}")
     if res["tips"]:
         print("\nЧто попробовать улучшить:")
         for tip in res["tips"]:
@@ -186,6 +189,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pred.add_argument("--datetime", dest="publish_dt", default="2026-12-20 19:00", help="Publish datetime (UTC+5)")
     p_pred.add_argument("--caption", default="", help="Optional caption")
     p_pred.add_argument("--duration", dest="duration_s", type=float, default=0.0, help="Reel duration in seconds")
+    p_pred.add_argument("--json", dest="as_json", action="store_true", help="Output JSON for LLM/scripts")
     return parser
 
 
@@ -208,6 +212,7 @@ def main(argv: list[str] | None = None) -> int:
             publish_dt=args.publish_dt,
             caption=args.caption,
             duration_s=args.duration_s,
+            as_json=args.as_json,
         )
     parser.error(f"Unknown command: {args.command}")
     return 2

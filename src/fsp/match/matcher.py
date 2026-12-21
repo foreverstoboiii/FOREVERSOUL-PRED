@@ -11,6 +11,7 @@ from rapidfuzz import fuzz
 from scipy.optimize import linear_sum_assignment
 
 from fsp.config import MatchConfig
+from fsp.text_utils import clean_ocr_text, clean_whitespace, is_boilerplate_caption, split_hook_body
 
 _INELIGIBLE_COST = 1e6
 _TG_ERA_START = pd.Timestamp("2026-04-12")
@@ -59,6 +60,13 @@ def _choose_preferred_unit(candidates: pd.DataFrame, media_type: str) -> pd.Seri
     if len(candidates) == 1:
         return candidates.iloc[0]
     if media_type == "carousel":
+        # Avoid short standalone plain title lines when a full batch or narrative exists.
+        substantial = candidates[
+            candidates["kind"].isin(["narrative", "batch"])
+            | (candidates["text_clean"].fillna("").str.len() >= 60)
+        ]
+        if not substantial.empty:
+            candidates = substantial
         order = {"narrative": 0, "batch": 1, "plain": 2, "quote": 3}
     else:
         order = {"quote": 0, "plain": 1, "narrative": 2, "batch": 3}
@@ -91,6 +99,8 @@ def match_posts(
     out["has_final"] = 0
     out["has_author_quote"] = 0
     out["hook_text"] = ""
+    out["body_text"] = ""
+    out["is_boilerplate"] = 0
     out["emphasis_count_raw"] = 0
 
     matched_meta_idx: set[int] = set()
@@ -257,7 +267,7 @@ def match_posts(
                     continue
                 m_idx = canva_meta_indices[r_i]
                 cr = canva_pool.iloc[c_j]
-                ocr_txt = str(cr["ocr_text"])
+                ocr_txt = clean_ocr_text(str(cr["ocr_text"]))
                 out.at[m_idx, "post_text"] = ocr_txt
                 out.at[m_idx, "post_text_raw"] = ocr_txt
                 out.at[m_idx, "text_source"] = "canva_ocr"
@@ -267,6 +277,21 @@ def match_posts(
                 out.at[m_idx, "matched_id"] = str(cr["group_id"])
                 out.at[m_idx, "n_slides"] = int(cr["n_slides"])
                 matched_meta_idx.add(m_idx)
+
+    # Populate clean hook_text, body_text, and boilerplate flag for every row.
+    hooks: list[str] = []
+    bodies: list[str] = []
+    boilers: list[int] = []
+    for _, row in out.iterrows():
+        raw_for_split = str(row["post_text_raw"]) if row["text_source"] == "tg" else str(row["post_text"])
+        h_txt, b_txt = split_hook_body(raw_for_split, explicit_hook=str(row["hook_text"]))
+        hooks.append(h_txt)
+        bodies.append(b_txt)
+        is_bp = row["text_source"] == "caption_only" and is_boilerplate_caption(str(row["post_text"]))
+        boilers.append(int(is_bp))
+    out["hook_text"] = hooks
+    out["body_text"] = bodies
+    out["is_boilerplate"] = boilers
 
     summary = {
         "total_posts": int(n),
@@ -292,7 +317,7 @@ def _assign_tg_row(
     score: float,
     delta_h: float,
 ) -> None:
-    out.at[m_idx, "post_text"] = str(ur["text_clean"])
+    out.at[m_idx, "post_text"] = clean_whitespace(str(ur["text_raw"]))
     out.at[m_idx, "post_text_raw"] = str(ur["text_raw"])
     out.at[m_idx, "text_source"] = "tg"
     out.at[m_idx, "match_method"] = method

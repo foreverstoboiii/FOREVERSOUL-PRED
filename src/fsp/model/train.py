@@ -8,10 +8,10 @@ import numpy as np
 import pandas as pd
 from catboost import CatBoostRegressor
 from lightgbm import LGBMRegressor
-from scipy.stats import spearmanr
+from scipy.stats import norm, spearmanr
 from sklearn.compose import ColumnTransformer
 from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error
+from sklearn.metrics import brier_score_loss, mean_absolute_error
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -21,9 +21,19 @@ from fsp.features.builder import (
     CATEGORICAL_FEATURES,
     FEATURE_LABELS_RU,
     NUMERIC_FEATURES,
+    V1_CATEGORICAL_FEATURES,
+    V1_NUMERIC_FEATURES,
     TextEmbeddingTransformer,
     extract_tabular_features,
 )
+from fsp.features.embeddings import (
+    DEFAULT_MODEL_NAME,
+    SemanticFeatureExtractor,
+    embed_texts,
+)
+
+_TG_ERA_START = pd.Timestamp("2026-04-12")
+_SOURCE_WEIGHTS = {"tg": 1.0, "canva_ocr": 0.8, "caption_only": 0.5}
 
 
 def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
@@ -36,7 +46,6 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
         r = spearmanr(y_true, y_pred).statistic
         sp = float(0.0 if np.isnan(r) else r)
 
-    # Top-33% hit rate: fraction of top-tertile predicted posts in actual top tertile.
     if len(y_true) >= 6:
         k = max(1, int(round(len(y_true) / 3.0)))
         true_top = set(np.argsort(y_true)[-k:])
@@ -47,40 +56,36 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     return {"spearman": sp, "mae": mae, "top33_hit": top33}
 
 
-def _build_fold_matrices(
-    train_df: pd.DataFrame,
-    val_df: pd.DataFrame,
-    svd_components: int,
-    random_seed: int,
-) -> tuple[pd.DataFrame, pd.DataFrame, TextEmbeddingTransformer]:
-    X_tr_tab = extract_tabular_features(train_df)
-    X_va_tab = extract_tabular_features(val_df)
-
-    # Recompute cadence for val_df using the combined timeline so the first val post
-    # sees its actual previous post (strictly past-only, no target leakage).
-    combo_ts = pd.concat([train_df[["published_at"]], val_df[["published_at"]]], ignore_index=False)
-    combo_df = pd.DataFrame({"published_at": combo_ts["published_at"], "media_type": "carousel", "post_text": ""})
-    combo_feats = extract_tabular_features(combo_df)
-    X_va_tab["hours_since_prev_post"] = combo_feats.loc[val_df.index, "hours_since_prev_post"]
-    X_va_tab["posts_last_7d"] = combo_feats.loc[val_df.index, "posts_last_7d"]
-
-    embed = TextEmbeddingTransformer(n_components=svd_components, random_state=random_seed)
-    svd_tr = embed.fit_transform(train_df["post_text"].fillna(""), index=train_df.index)
-    svd_va = embed.transform(val_df["post_text"].fillna(""), index=val_df.index)
-
-    X_tr = pd.concat([X_tr_tab, svd_tr], axis=1)
-    X_va = pd.concat([X_va_tab, svd_va], axis=1)
-    return X_tr, X_va, embed
+def compute_sample_weights(
+    df: pd.DataFrame,
+    ref_date: pd.Timestamp,
+    half_life_days: float | None = None,
+    use_source_weights: bool = True,
+) -> np.ndarray:
+    n = len(df)
+    w = np.ones(n, dtype=float)
+    if half_life_days is not None and half_life_days > 0:
+        age_days = np.maximum(0.0, (ref_date - pd.to_datetime(df["published_at"])).dt.total_seconds().to_numpy() / 86400.0)
+        w *= np.exp(-np.log(2.0) * age_days / float(half_life_days))
+    if use_source_weights:
+        sw = df["text_source"].map(lambda s: _SOURCE_WEIGHTS.get(str(s), 0.3)).to_numpy(dtype=float)
+        if "is_boilerplate" in df.columns:
+            bp = df["is_boilerplate"].fillna(0).astype(int).to_numpy()
+            sw = np.where(bp == 1, 0.2, sw)
+        w *= sw
+    # Normalize mean weight to 1.0 for stable regularization scale.
+    mean_w = float(np.mean(w))
+    return w / mean_w if mean_w > 1e-9 else np.ones(n, dtype=float)
 
 
-def _make_model(name: str, seed: int) -> Any:
+def _make_model(name: str, seed: int, cat_cols: list[str], num_cols: list[str]) -> Any:
     if name == "naive":
         return None
     if name == "ridge":
         pre = ColumnTransformer(
             transformers=[
-                ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL_FEATURES),
-                ("num", StandardScaler(), NUMERIC_FEATURES + [f"svd_{i}" for i in range(8)]),
+                ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+                ("num", StandardScaler(), num_cols),
             ],
             remainder="drop",
         )
@@ -89,9 +94,9 @@ def _make_model(name: str, seed: int) -> Any:
         return CatBoostRegressor(
             loss_function="RMSE",
             depth=4,
-            l2_leaf_reg=10.0,
+            l2_leaf_reg=15.0,
             learning_rate=0.03,
-            iterations=400,
+            iterations=350,
             random_seed=seed,
             verbose=0,
         )
@@ -99,9 +104,9 @@ def _make_model(name: str, seed: int) -> Any:
         return CatBoostRegressor(
             loss_function="Huber:delta=1.0",
             depth=4,
-            l2_leaf_reg=10.0,
+            l2_leaf_reg=15.0,
             learning_rate=0.03,
-            iterations=400,
+            iterations=350,
             random_seed=seed,
             verbose=0,
         )
@@ -111,36 +116,219 @@ def _make_model(name: str, seed: int) -> Any:
             num_leaves=7,
             min_child_samples=20,
             learning_rate=0.03,
-            n_estimators=250,
-            reg_alpha=1.0,
-            reg_lambda=5.0,
+            n_estimators=220,
+            reg_alpha=1.5,
+            reg_lambda=8.0,
             random_state=seed,
             verbose=-1,
         )
     raise ValueError(f"Unknown model name: {name}")
 
 
-def _fit_and_predict(name: str, model: Any, X_tr: pd.DataFrame, y_tr: np.ndarray, X_va: pd.DataFrame) -> np.ndarray:
+def _fit_and_predict(
+    name: str,
+    model: Any,
+    X_tr: pd.DataFrame,
+    y_tr: np.ndarray,
+    X_va: pd.DataFrame,
+    cat_cols: list[str],
+    sample_weight: np.ndarray | None = None,
+) -> np.ndarray:
     if name == "naive":
         return np.zeros(len(X_va), dtype=float)
     if name.startswith("catboost"):
-        model.fit(X_tr, y_tr, cat_features=CATEGORICAL_FEATURES)
+        model.fit(X_tr, y_tr, cat_features=cat_cols, sample_weight=sample_weight)
         return np.asarray(model.predict(X_va), dtype=float)
     if name == "lightgbm":
         X_tr_lgb = X_tr.copy()
         X_va_lgb = X_va.copy()
-        for col in CATEGORICAL_FEATURES:
+        for col in cat_cols:
             cats = sorted(set(X_tr_lgb[col].astype(str)) | set(X_va_lgb[col].astype(str)))
             X_tr_lgb[col] = pd.Categorical(X_tr_lgb[col].astype(str), categories=cats)
             X_va_lgb[col] = pd.Categorical(X_va_lgb[col].astype(str), categories=cats)
-        model.fit(X_tr_lgb, y_tr)
+        model.fit(X_tr_lgb, y_tr, sample_weight=sample_weight)
         return np.asarray(model.predict(X_va_lgb), dtype=float)
+    if name == "ridge":
+        model.fit(X_tr, y_tr, reg__sample_weight=sample_weight)
+        return np.asarray(model.predict(X_va), dtype=float)
     model.fit(X_tr, y_tr)
     return np.asarray(model.predict(X_va), dtype=float)
 
 
+def _build_matrices(
+    tr_df: pd.DataFrame,
+    va_df: pd.DataFrame,
+    feature_set: str,
+    use_dense_emb: bool,
+    hook_emb_all: np.ndarray | None,
+    body_emb_all: np.ndarray | None,
+    tr_pos: np.ndarray,
+    va_pos: np.ndarray,
+    svd_components: int,
+    random_seed: int,
+) -> tuple[pd.DataFrame, pd.DataFrame, list[str], list[str]]:
+    X_tr_tab = extract_tabular_features(tr_df, feature_set=feature_set)
+    X_va_tab = extract_tabular_features(va_df, feature_set=feature_set)
+
+    # Recompute cadence on combined timeline so first val row sees its real past post (zero target leakage).
+    combo_df = pd.DataFrame(
+        {
+            "published_at": pd.concat([tr_df["published_at"], va_df["published_at"]]),
+            "media_type": "carousel",
+            "post_text": "",
+        }
+    )
+    combo_feats = extract_tabular_features(combo_df, feature_set=feature_set)
+    X_va_tab["posts_last_7d"] = combo_feats.loc[va_df.index, "posts_last_7d"]
+    if feature_set == "v1":
+        X_va_tab["hours_since_prev_post"] = combo_feats.loc[va_df.index, "hours_since_prev_post"]
+
+    if feature_set == "v1":
+        emb = TextEmbeddingTransformer(n_components=svd_components, random_state=random_seed)
+        s_tr = emb.fit_transform(tr_df["post_text"].fillna(""), index=tr_df.index)
+        s_va = emb.transform(va_df["post_text"].fillna(""), index=va_df.index)
+        X_tr = pd.concat([X_tr_tab, s_tr], axis=1)
+        X_va = pd.concat([X_va_tab, s_va], axis=1)
+        cat_cols = list(V1_CATEGORICAL_FEATURES)
+        num_cols = list(V1_NUMERIC_FEATURES) + list(s_tr.columns)
+        return X_tr, X_va, cat_cols, num_cols
+
+    if use_dense_emb and hook_emb_all is not None and body_emb_all is not None:
+        sem = SemanticFeatureExtractor(n_pca=4, k_novelty=5, random_state=random_seed)
+        bp = tr_df["is_boilerplate"].fillna(0).astype(int).to_numpy() if "is_boilerplate" in tr_df.columns else np.zeros(len(tr_df))
+        valid_mask = bp == 0
+        s_tr = sem.fit_transform(
+            hook_emb_all[tr_pos],
+            body_emb_all[tr_pos],
+            valid_mask=valid_mask,
+            index=tr_df.index,
+        )
+        s_va = sem.transform(hook_emb_all[va_pos], body_emb_all[va_pos], index=va_df.index)
+        X_tr = pd.concat([X_tr_tab, s_tr], axis=1)
+        X_va = pd.concat([X_va_tab, s_va], axis=1)
+        cat_cols = list(CATEGORICAL_FEATURES)
+        num_cols = list(NUMERIC_FEATURES) + list(s_tr.columns)
+        return X_tr, X_va, cat_cols, num_cols
+
+    cat_cols = list(CATEGORICAL_FEATURES)
+    num_cols = list(NUMERIC_FEATURES)
+    return X_tr_tab, X_va_tab, cat_cols, num_cols
+
+
+def _eval_config(
+    exp_id: str,
+    train_val_df: pd.DataFrame,
+    test_df: pd.DataFrame,
+    train_val_pos: np.ndarray,
+    test_pos: np.ndarray,
+    model_name: str,
+    feature_set: str,
+    use_dense_emb: bool,
+    half_life_days: float | None,
+    use_source_weights: bool,
+    hook_emb_all: np.ndarray | None,
+    body_emb_all: np.ndarray | None,
+    cfg: Config,
+) -> dict[str, Any]:
+    tscv = TimeSeriesSplit(n_splits=cfg.model.cv_splits, gap=cfg.model.cv_gap)
+    oof_true: list[np.ndarray] = []
+    oof_pred: list[np.ndarray] = []
+    tg_true: list[np.ndarray] = []
+    tg_pred: list[np.ndarray] = []
+
+    for tr_idx, va_idx in tscv.split(train_val_df):
+        tr_f = train_val_df.iloc[tr_idx]
+        va_f = train_val_df.iloc[va_idx]
+        tr_p = train_val_pos[tr_idx]
+        va_p = train_val_pos[va_idx]
+
+        X_tr, X_va, cat_cols, num_cols = _build_matrices(
+            tr_f,
+            va_f,
+            feature_set=feature_set,
+            use_dense_emb=use_dense_emb,
+            hook_emb_all=hook_emb_all,
+            body_emb_all=body_emb_all,
+            tr_pos=tr_p,
+            va_pos=va_p,
+            svd_components=cfg.model.svd_components,
+            random_seed=cfg.model.random_seed,
+        )
+        sw = None
+        if half_life_days is not None or use_source_weights:
+            ref = pd.Timestamp(va_f["published_at"].min())
+            sw = compute_sample_weights(tr_f, ref_date=ref, half_life_days=half_life_days, use_source_weights=use_source_weights)
+
+        model = _make_model(model_name, cfg.model.random_seed, cat_cols, num_cols)
+        pred = _fit_and_predict(model_name, model, X_tr, tr_f["y"].to_numpy(dtype=float), X_va, cat_cols, sample_weight=sw)
+        y_va = va_f["y"].to_numpy(dtype=float)
+        oof_true.append(y_va)
+        oof_pred.append(pred)
+        if pd.Timestamp(va_f["published_at"].median()) >= _TG_ERA_START:
+            tg_true.append(y_va)
+            tg_pred.append(pred)
+
+    all_t = np.concatenate(oof_true)
+    all_p = np.concatenate(oof_pred)
+    cv_m = compute_metrics(all_t, all_p)
+    if tg_true:
+        tg_m = compute_metrics(np.concatenate(tg_true), np.concatenate(tg_pred))
+    else:
+        tg_m = cv_m
+
+    # Holdout test evaluation
+    X_tr_all, X_te, cat_cols, num_cols = _build_matrices(
+        train_val_df,
+        test_df,
+        feature_set=feature_set,
+        use_dense_emb=use_dense_emb,
+        hook_emb_all=hook_emb_all,
+        body_emb_all=body_emb_all,
+        tr_pos=train_val_pos,
+        va_pos=test_pos,
+        svd_components=cfg.model.svd_components,
+        random_seed=cfg.model.random_seed,
+    )
+    sw_all = None
+    if half_life_days is not None or use_source_weights:
+        sw_all = compute_sample_weights(
+            train_val_df,
+            ref_date=pd.Timestamp(test_df["published_at"].min()),
+            half_life_days=half_life_days,
+            use_source_weights=use_source_weights,
+        )
+    te_model = _make_model(model_name, cfg.model.random_seed, cat_cols, num_cols)
+    te_pred = _fit_and_predict(
+        model_name, te_model, X_tr_all, train_val_df["y"].to_numpy(dtype=float), X_te, cat_cols, sample_weight=sw_all
+    )
+    y_te = test_df["y"].to_numpy(dtype=float)
+    te_m = compute_metrics(y_te, te_pred)
+
+    return {
+        "exp_id": exp_id,
+        "model": model_name,
+        "feature_set": feature_set,
+        "dense_emb": use_dense_emb,
+        "half_life": half_life_days if half_life_days is not None else 0,
+        "source_weights": use_source_weights,
+        "cv_spearman": cv_m["spearman"],
+        "cv_mae": cv_m["mae"],
+        "cv_top33": cv_m["top33_hit"],
+        "tg_cv_spearman": tg_m["spearman"],
+        "tg_cv_mae": tg_m["mae"],
+        "tg_cv_top33": tg_m["top33_hit"],
+        "test_spearman": te_m["spearman"],
+        "test_mae": te_m["mae"],
+        "test_top33": te_m["top33_hit"],
+        "_oof_resid": all_t - all_p,
+        "_oof_pred": all_p,
+        "_oof_true": all_t,
+        "_test_pred": te_pred,
+    }
+
+
 def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
-    """Run chronological CV, evaluate on held-out 20% future test set, refit best tree model, and save bundle."""
+    """Run iterative v2 experiments, select best by TG-era CV Spearman, calibrate Top-33% prob, fit OOD, save bundle."""
     df = (
         dataset_df[dataset_df["y"].notna() & dataset_df["is_mature"].astype(bool)]
         .sort_values(["published_at", "post_id"], kind="mergesort")
@@ -149,134 +337,217 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     if len(df) < 40:
         raise ValueError(f"Not enough mature labeled rows for training: {len(df)}")
 
+    # Compute/load cached dense embeddings once (fast after first run)
+    emb_cache = cfg.paths.interim_dir / "embeddings_cache.parquet"
+    print(f"[train] loading dense embeddings ({DEFAULT_MODEL_NAME})...")
+    hook_emb_all = embed_texts(df["hook_text"].fillna(df["post_text"]).fillna(""), cache_path=emb_cache)
+    body_emb_all = embed_texts(df["body_text"].fillna(df["post_text"]).fillna(""), cache_path=emb_cache)
+
     n_total = len(df)
     split_idx = int(round(n_total * (1.0 - cfg.model.test_fraction)))
     train_val_df = df.iloc[:split_idx].copy()
     test_df = df.iloc[split_idx:].copy()
+    train_val_pos = np.arange(0, split_idx)
+    test_pos = np.arange(split_idx, n_total)
 
-    tscv = TimeSeriesSplit(n_splits=cfg.model.cv_splits, gap=cfg.model.cv_gap)
-    model_names = ["naive", "ridge", "catboost_rmse", "catboost_huber", "lightgbm"]
+    specs: list[dict[str, Any]] = [
+        # Naive baseline
+        {"exp_id": "v2.0_naive", "model_name": "naive", "feature_set": "v1", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
+        # v2.0 clean data + v1 features + TF-IDF SVD
+        {"exp_id": "v2.0_clean_base_lgb", "model_name": "lightgbm", "feature_set": "v1", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
+        # v2.1 pruned smooth time + Hook/Body features (uniform weights)
+        {"exp_id": "v2.1_pruned_cb_huber", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
+        {"exp_id": "v2.1_pruned_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": False, "half_life_days": None, "use_source_weights": False},
+        # v2.2 gentle drift + boilerplate downweighting
+        {"exp_id": "v2.2_gentle_w_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": False, "half_life_days": 365.0, "use_source_weights": True},
+        {"exp_id": "v2.2_gentle_w_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": False, "half_life_days": 365.0, "use_source_weights": True},
+        # v2.3 unsupervised dense embeddings (PCA(4) + kNN novelty_distance — ZERO target leakage)
+        {"exp_id": "v2.3_unsup_emb_lgb", "model_name": "lightgbm", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False},
+        {"exp_id": "v2.3_unsup_emb_cb", "model_name": "catboost_huber", "feature_set": "v2", "use_dense_emb": True, "half_life_days": None, "use_source_weights": False},
+    ]
 
-    cv_results: dict[str, dict[str, Any]] = {}
-    test_results: dict[str, dict[str, float]] = {}
-
-    for name in model_names:
-        oof_true: list[np.ndarray] = []
-        oof_pred: list[np.ndarray] = []
-        fold_metrics: list[dict[str, float]] = []
-
-        for tr_idx, va_idx in tscv.split(train_val_df):
-            tr_f = train_val_df.iloc[tr_idx]
-            va_f = train_val_df.iloc[va_idx]
-            X_tr, X_va, _ = _build_fold_matrices(
-                tr_f, va_f, svd_components=cfg.model.svd_components, random_seed=cfg.model.random_seed
-            )
-            y_tr = tr_f["y"].to_numpy(dtype=float)
-            y_va = va_f["y"].to_numpy(dtype=float)
-            model = _make_model(name, cfg.model.random_seed)
-            if name == "ridge":
-                # Keep SVD column names consistent with cfg.model.svd_components
-                svd_cols = [f"svd_{i}" for i in range(cfg.model.svd_components)]
-                model.named_steps["pre"].transformers = [
-                    ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL_FEATURES),
-                    ("num", StandardScaler(), NUMERIC_FEATURES + svd_cols),
-                ]
-            pred = _fit_and_predict(name, model, X_tr, y_tr, X_va)
-            oof_true.append(y_va)
-            oof_pred.append(pred)
-            fold_metrics.append(compute_metrics(y_va, pred))
-
-        pooled_true = np.concatenate(oof_true)
-        pooled_pred = np.concatenate(oof_pred)
-        pooled_m = compute_metrics(pooled_true, pooled_pred)
-        cv_results[name] = {
-            "oof_spearman": pooled_m["spearman"],
-            "oof_mae": pooled_m["mae"],
-            "oof_top33": pooled_m["top33_hit"],
-            "mean_spearman": float(np.mean([m["spearman"] for m in fold_metrics])),
-            "mean_mae": float(np.mean([m["mae"] for m in fold_metrics])),
-            "residuals": pooled_true - pooled_pred,
-        }
-
-        # Evaluate on strictly future held-out test set
-        X_tr_all, X_te, _ = _build_fold_matrices(
-            train_val_df, test_df, svd_components=cfg.model.svd_components, random_seed=cfg.model.random_seed
+    results: list[dict[str, Any]] = []
+    for sp in specs:
+        res = _eval_config(
+            train_val_df=train_val_df,
+            test_df=test_df,
+            train_val_pos=train_val_pos,
+            test_pos=test_pos,
+            hook_emb_all=hook_emb_all,
+            body_emb_all=body_emb_all,
+            cfg=cfg,
+            **sp,
         )
-        y_tr_all = train_val_df["y"].to_numpy(dtype=float)
-        y_te = test_df["y"].to_numpy(dtype=float)
-        te_model = _make_model(name, cfg.model.random_seed)
-        if name == "ridge":
-            svd_cols = [f"svd_{i}" for i in range(cfg.model.svd_components)]
-            te_model.named_steps["pre"].transformers = [
-                ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL_FEATURES),
-                ("num", StandardScaler(), NUMERIC_FEATURES + svd_cols),
-            ]
-        te_pred = _fit_and_predict(name, te_model, X_tr_all, y_tr_all, X_te)
-        test_results[name] = compute_metrics(y_te, te_pred)
+        results.append(res)
+        print(
+            f"  {res['exp_id']:22s} | TG-CV sp={res['tg_cv_spearman']:+.3f} mae={res['tg_cv_mae']:.3f} top33={res['tg_cv_top33']:.1%} "
+            f"| TEST sp={res['test_spearman']:+.3f} mae={res['test_mae']:.3f} top33={res['test_top33']:.1%}"
+        )
 
-    # Select best tree model by CV Spearman (tie-break by MAE)
-    tree_candidates = ["catboost_rmse", "catboost_huber", "lightgbm"]
-    best_name = max(
-        tree_candidates,
-        key=lambda k: (cv_results[k]["oof_spearman"], -cv_results[k]["oof_mae"]),
+    # Save experiments CSV
+    cfg.paths.reports_dir.mkdir(parents=True, exist_ok=True)
+    exp_df = pd.DataFrame([{k: v for k, v in r.items() if not k.startswith("_")} for r in results])
+    exp_csv = cfg.paths.reports_dir / "experiments.csv"
+    exp_df.to_csv(exp_csv, index=False, encoding="utf-8")
+
+    # Select best non-naive v2 model by TG-era CV Spearman (tie-break by TG-CV MAE)
+    candidates = [r for r in results if r["model"] != "naive" and r["feature_set"] == "v2"]
+    best = max(candidates, key=lambda r: (r["tg_cv_spearman"], -r["tg_cv_mae"]))
+
+    best_name: str = best["model"]
+    use_emb: bool = bool(best["dense_emb"])
+    hl: float | None = float(best["half_life"]) if best["half_life"] > 0 else None
+    use_sw: bool = bool(best["source_weights"])
+
+    # Calibration stats from OOF residuals for Top-33% hit probability
+    resid = best["_oof_resid"]
+    resid_std = float(max(0.25, np.std(resid)))
+    res_q15 = float(np.quantile(resid, 0.15))
+    res_q85 = float(np.quantile(resid, 0.85))
+    top33_threshold = float(np.quantile(train_val_df["y"].to_numpy(dtype=float), 2.0 / 3.0))
+
+    test_true_top = (test_df["y"].to_numpy(dtype=float) >= top33_threshold).astype(int)
+    test_prob_top = norm.sf((top33_threshold - best["_test_pred"]) / resid_std)
+    brier = float(brier_score_loss(test_true_top, np.clip(test_prob_top, 0.0, 1.0)))
+
+    # Global SHAP on held-out test set
+    shap_top = _compute_test_shap(
+        best_name, train_val_df, test_df, train_val_pos, test_pos,
+        use_emb, hl, use_sw, hook_emb_all, body_emb_all, cfg,
     )
 
-    # Compute global SHAP importance on held-out test set using best model trained on train_val_df
-    shap_top_features = _compute_test_shap(
-        best_name, train_val_df, test_df, cfg.model.svd_components, cfg.model.random_seed
+    # Fit final production bundle on ALL mature labeled posts (zero raw texts saved!)
+    full_tab = extract_tabular_features(df, feature_set="v2")
+    full_sem = SemanticFeatureExtractor(n_pca=4, k_novelty=5, random_state=cfg.model.random_seed)
+    bp_all = df["is_boilerplate"].fillna(0).astype(int).to_numpy() if "is_boilerplate" in df.columns else np.zeros(len(df))
+    valid_all = bp_all == 0
+    full_s = full_sem.fit_transform(
+        hook_emb_all,
+        body_emb_all,
+        valid_mask=valid_all,
+        index=df.index,
     )
 
-    # Refit best model on ALL mature labeled posts for production draft prediction
-    full_tab = extract_tabular_features(df)
-    full_embed = TextEmbeddingTransformer(
-        n_components=cfg.model.svd_components,
-        random_state=cfg.model.random_seed,
-    )
-    full_svd = full_embed.fit_transform(df["post_text"].fillna(""), index=df.index)
-    X_full = pd.concat([full_tab, full_svd], axis=1)
+    if use_emb:
+        X_full = pd.concat([full_tab, full_s], axis=1)
+        num_cols = list(NUMERIC_FEATURES) + list(full_s.columns)
+    else:
+        X_full = full_tab
+        num_cols = list(NUMERIC_FEATURES)
+    cat_cols = list(CATEGORICAL_FEATURES)
     y_full = df["y"].to_numpy(dtype=float)
+    sw_full = compute_sample_weights(
+        df,
+        ref_date=pd.Timestamp(df["published_at"].max()),
+        half_life_days=hl,
+        use_source_weights=use_sw,
+    ) if (hl is not None or use_sw) else None
 
-    final_model = _make_model(best_name, cfg.model.random_seed)
+    final_model = _make_model(best_name, cfg.model.random_seed, cat_cols, num_cols)
     lgb_categories: dict[str, list[str]] = {}
     if best_name.startswith("catboost"):
-        final_model.fit(X_full, y_full, cat_features=CATEGORICAL_FEATURES)
+        final_model.fit(X_full, y_full, cat_features=cat_cols, sample_weight=sw_full)
     elif best_name == "lightgbm":
         X_lgb = X_full.copy()
-        for col in CATEGORICAL_FEATURES:
+        for col in cat_cols:
             cats = sorted(X_lgb[col].astype(str).unique().tolist())
             lgb_categories[col] = cats
             X_lgb[col] = pd.Categorical(X_lgb[col].astype(str), categories=cats)
-        final_model.fit(X_lgb, y_full)
+        final_model.fit(X_lgb, y_full, sample_weight=sw_full)
+    elif best_name == "ridge":
+        final_model.fit(X_full, y_full, reg__sample_weight=sw_full)
 
-    resid = cv_results[best_name]["residuals"]
-    res_q15 = float(np.quantile(resid, 0.15))
-    res_q85 = float(np.quantile(resid, 0.85))
-
-    # Recent format rolling medians for converting exp(y_hat) into approx reach
+    # Format recent medians for translating multiplier -> approximate reach
     format_medians: dict[str, float] = {}
     for mtype, grp in df.groupby("media_type"):
         win = cfg.target.windows.get(str(mtype), cfg.target.fallback_window)
         format_medians[str(mtype)] = float(grp["reach"].tail(win).median())
     channel_median = float(df["reach"].tail(cfg.target.fallback_window).median())
-
-    # Default cadence stats from latest posts
-    recent_gap = float(np.clip(full_tab["hours_since_prev_post"].tail(10).median(), 1.0, 168.0))
     recent_posts_7d = float(full_tab["posts_last_7d"].tail(10).median())
 
+    # Anonymized analytics snapshot for UI Data Viz (ZERO raw texts, captions, post_ids, or links!)
+    slot_labels = {
+        0: "Ночь · 0–6",
+        1: "Утро · 7–12",
+        2: "День · 13–17",
+        3: "Вечер · 18–21",
+        4: "Поздний · 22–23",
+    }
+    tg_rows = df[df["published_at"] >= _TG_ERA_START].copy()
+    tg_rows["_slot"] = full_tab.loc[tg_rows.index, "time_slot_ord"].astype(int)
+    time_slots: list[dict[str, Any]] = []
+    for slot_id in sorted(slot_labels):
+        sub_y = tg_rows.loc[tg_rows["_slot"] == slot_id, "y"].to_numpy(dtype=float)
+        if len(sub_y) == 0:
+            continue
+        time_slots.append(
+            {
+                "slot": int(slot_id),
+                "label": slot_labels[slot_id],
+                "n": int(len(sub_y)),
+                "median_mult": round(float(np.exp(np.median(sub_y))), 3),
+                "mean_mult": round(float(np.exp(np.mean(sub_y))), 3),
+            }
+        )
+
+    target_dist = [
+        {
+            "media_type": str(mt),
+            "y": round(float(yv), 3),
+            "multiplier": round(float(np.exp(yv)), 3),
+        }
+        for mt, yv in zip(df["media_type"].tolist(), df["y"].tolist())
+    ]
+
+    analytics_snapshot = {
+        "n_mature": int(n_total),
+        "n_train_val": int(len(train_val_df)),
+        "n_test": int(len(test_df)),
+        "top33_threshold": round(top33_threshold, 3),
+        "brier_test": round(brier, 3),
+        "res_q15": round(res_q15, 3),
+        "res_q85": round(res_q85, 3),
+        "time_slots": time_slots,
+        "target_dist": target_dist,
+        "experiments": [
+            {
+                "exp_id": str(r["exp_id"]),
+                "model": str(r["model"]),
+                "tg_cv_spearman": round(float(r["tg_cv_spearman"]), 3),
+                "test_spearman": round(float(r["test_spearman"]), 3),
+                "test_mae": round(float(r["test_mae"]), 3),
+                "test_top33": round(float(r["test_top33"]), 3),
+            }
+            for r in results
+        ],
+        "global_shap": [
+            {"feature": str(col), "label": str(label), "mean_abs_shap": round(float(val), 4)}
+            for col, label, val in shap_top[:10]
+        ],
+        "oof_residuals": [round(float(x), 3) for x in resid.tolist()],
+    }
+
     bundle = {
+        "version": "2.0",
+        "exp_id": best["exp_id"],
         "model_name": best_name,
         "model": final_model,
-        "embed": full_embed,
+        "use_dense_emb": use_emb,
+        "emb_model_name": DEFAULT_MODEL_NAME,
+        "semantic_extractor": full_sem,  # stores ONLY centroids/PCA/Ridge/anonymized vectors
         "feature_columns": list(X_full.columns),
-        "categorical_features": CATEGORICAL_FEATURES,
+        "categorical_features": cat_cols,
         "lgb_categories": lgb_categories,
         "res_q15": res_q15,
         "res_q85": res_q85,
+        "resid_std": resid_std,
+        "top33_threshold": top33_threshold,
+        "brier_test": brier,
         "format_medians": format_medians,
         "channel_median": channel_median,
-        "recent_gap_h": recent_gap,
         "recent_posts_7d": recent_posts_7d,
         "n_train": n_total,
+        "analytics": analytics_snapshot,
     }
 
     cfg.paths.models_dir.mkdir(parents=True, exist_ok=True)
@@ -284,10 +555,11 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     joblib.dump(bundle, bundle_path)
 
     report_path = _write_model_report(
-        cv_results=cv_results,
-        test_results=test_results,
-        best_name=best_name,
-        shap_top=shap_top_features,
+        results=results,
+        best=best,
+        shap_top=shap_top,
+        brier=brier,
+        top33_threshold=top33_threshold,
         n_train_val=len(train_val_df),
         n_test=len(test_df),
         train_range=(train_val_df["published_at"].min(), train_val_df["published_at"].max()),
@@ -296,14 +568,13 @@ def train_and_evaluate(dataset_df: pd.DataFrame, cfg: Config) -> dict[str, Any]:
     )
 
     return {
+        "best_exp": best["exp_id"],
         "best_model": best_name,
+        "brier_test": brier,
         "bundle_path": bundle_path,
         "report_path": report_path,
-        "cv_results": cv_results,
-        "test_results": test_results,
-        "shap_top": shap_top_features,
-        "n_train_val": len(train_val_df),
-        "n_test": len(test_df),
+        "experiments_csv": exp_csv,
+        "results": results,
     }
 
 
@@ -311,49 +582,60 @@ def _compute_test_shap(
     model_name: str,
     train_val_df: pd.DataFrame,
     test_df: pd.DataFrame,
-    svd_components: int,
-    random_seed: int,
+    tr_pos: np.ndarray,
+    te_pos: np.ndarray,
+    use_emb: bool,
+    hl: float | None,
+    use_sw: bool,
+    hook_emb_all: np.ndarray,
+    body_emb_all: np.ndarray,
+    cfg: Config,
 ) -> list[tuple[str, str, float]]:
     import shap
 
-    X_tr, X_te, _ = _build_fold_matrices(train_val_df, test_df, svd_components, random_seed)
-    y_tr = train_val_df["y"].to_numpy(dtype=float)
-    model = _make_model(model_name, random_seed)
+    X_tr, X_te, cat_cols, num_cols = _build_matrices(
+        train_val_df, test_df, "v2", use_emb, hook_emb_all, body_emb_all,
+        tr_pos, te_pos, cfg.model.svd_components, cfg.model.random_seed,
+    )
+    sw = compute_sample_weights(
+        train_val_df, pd.Timestamp(test_df["published_at"].min()), hl, use_sw
+    ) if (hl is not None or use_sw) else None
+    model = _make_model(model_name, cfg.model.random_seed, cat_cols, num_cols)
 
     if model_name.startswith("catboost"):
-        model.fit(X_tr, y_tr, cat_features=CATEGORICAL_FEATURES)
-        explainer = shap.TreeExplainer(model)
-        sv = explainer.shap_values(X_te)
+        model.fit(X_tr, train_val_df["y"].to_numpy(dtype=float), cat_features=cat_cols, sample_weight=sw)
+        sv = shap.TreeExplainer(model).shap_values(X_te)
+    elif model_name == "lightgbm":
+        X_tr_l, X_te_l = X_tr.copy(), X_te.copy()
+        for col in cat_cols:
+            cats = sorted(set(X_tr_l[col].astype(str)) | set(X_te_l[col].astype(str)))
+            X_tr_l[col] = pd.Categorical(X_tr_l[col].astype(str), categories=cats)
+            X_te_l[col] = pd.Categorical(X_te_l[col].astype(str), categories=cats)
+        model.fit(X_tr_l, train_val_df["y"].to_numpy(dtype=float), sample_weight=sw)
+        sv = shap.TreeExplainer(model).shap_values(X_te_l)
     else:
-        X_tr_lgb = X_tr.copy()
-        X_te_lgb = X_te.copy()
-        for col in CATEGORICAL_FEATURES:
-            cats = sorted(set(X_tr_lgb[col].astype(str)) | set(X_te_lgb[col].astype(str)))
-            X_tr_lgb[col] = pd.Categorical(X_tr_lgb[col].astype(str), categories=cats)
-            X_te_lgb[col] = pd.Categorical(X_te_lgb[col].astype(str), categories=cats)
-        model.fit(X_tr_lgb, y_tr)
-        explainer = shap.TreeExplainer(model)
-        sv = explainer.shap_values(X_te_lgb)
+        return []
 
     mean_abs = np.abs(np.asarray(sv)).mean(axis=0)
     items: list[tuple[str, str, float]] = []
-    svd_total = 0.0
+    pca_sum = 0.0
     for col, val in zip(X_te.columns, mean_abs):
-        if col.startswith("svd_"):
-            svd_total += float(val)
+        if col.startswith("emb_pca_"):
+            pca_sum += float(val)
         else:
             items.append((col, FEATURE_LABELS_RU.get(col, col), float(val)))
-    if svd_total > 0:
-        items.append(("text_svd_group", "Тема и лексика текста (SVD)", svd_total))
+    if pca_sum > 0:
+        items.append(("emb_pca_group", "Семантика текста (PCA)", pca_sum))
     items.sort(key=lambda x: x[2], reverse=True)
     return items[:12]
 
 
 def _write_model_report(
-    cv_results: dict[str, dict[str, Any]],
-    test_results: dict[str, dict[str, float]],
-    best_name: str,
+    results: list[dict[str, Any]],
+    best: dict[str, Any],
     shap_top: list[tuple[str, str, float]],
+    brier: float,
+    top33_threshold: float,
     n_train_val: int,
     n_test: int,
     train_range: tuple[pd.Timestamp, pd.Timestamp],
@@ -364,43 +646,47 @@ def _write_model_report(
     report_path = reports_dir / "model_report.md"
 
     lines = [
-        "# Отчёт об обучении и валидации моделей",
+        "# Отчёт v2: эксперименты, валидация и SHAP",
         "",
-        f"- **Обучение / CV (`TimeSeriesSplit`):** {n_train_val} зрелых постов (`{train_range[0].date()} .. {train_range[1].date()}`)",
+        f"- **Обучение / CV (`TimeSeriesSplit`, 5 фолдов, `gap=5`):** {n_train_val} зрелых постов (`{train_range[0].date()} .. {train_range[1].date()}`)",
         f"- **Отложенный тест (будущие 20%):** {n_test} зрелых постов (`{test_range[0].date()} .. {test_range[1].date()}`)",
-        f"- **Выбранная модель:** `{best_name}` (по CV OOF Spearman)",
+        f"- **Выбранная конфигурация:** `{best['exp_id']}` (модель `{best['model']}`, по TG-era CV Spearman)",
+        f"- **Калибровка вероятности Top-33% (порог `y ≥ {top33_threshold:+.2f}`, Test Brier):** `{brier:.3f}`",
         "",
-        "## Сравнение моделей",
+        "## Журнал экспериментов (v2.0 → v2.3)",
         "",
-        "| Модель | CV OOF Spearman | CV OOF MAE | CV Top-33% | Test Spearman | Test MAE | Test Top-33% |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Эксперимент | Модель | Emb | Half-life | TG-CV Sp | TG-CV MAE | Test Sp | Test MAE | Test Top-33% |",
+        "| --- | --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for name in ("naive", "ridge", "catboost_rmse", "catboost_huber", "lightgbm"):
-        cv = cv_results[name]
-        te = test_results[name]
-        mark = " **" if name == best_name else ""
-        end = "**" if name == best_name else ""
+    for r in results:
+        mark = "**" if r["exp_id"] == best["exp_id"] else ""
+        emb_s = "✓" if r["dense_emb"] else "—"
+        hl_s = f"{int(r['half_life'])}d" if r["half_life"] > 0 else "—"
         lines.append(
-            f"|{mark}`{name}`{end} | {cv['oof_spearman']:+.3f} | {cv['oof_mae']:.3f} | {cv['oof_top33']:.1%} | "
-            f"{te['spearman']:+.3f} | {te['mae']:.3f} | {te['top33_hit']:.1%} |"
+            f"| {mark}`{r['exp_id']}`{mark} | `{r['model']}` | {emb_s} | {hl_s} | "
+            f"{r['tg_cv_spearman']:+.3f} | {r['tg_cv_mae']:.3f} | "
+            f"{r['test_spearman']:+.3f} | {r['test_mae']:.3f} | {r['test_top33']:.1%} |"
         )
 
-    lines.extend([
-        "",
-        "## Топ факторов по SHAP (отложенный тест)",
-        "",
-        "| Признак | Описание | Средний |SHAP| |",
-        "| --- | --- | ---: |",
-    ])
-    for col, label, val in shap_top:
-        lines.append(f"| `{col}` | {label} | {val:.4f} |")
+    if shap_top:
+        lines.extend([
+            "",
+            "## Топ факторов по SHAP (отложенный тест)",
+            "",
+            "| Признак | Описание | Средний \\|SHAP\\| |",
+            "| --- | --- | ---: |",
+        ])
+        for col, label, val in shap_top:
+            lines.append(f"| `{col}` | {label} | {val:.4f} |")
 
     lines.extend([
         "",
-        "## Диагностические замечания",
+        "## Ключевые улучшения относительно v1",
         "",
-        "- На выборке ~450 постов шум виральности Instagram высок: ориентироваться стоит на ранжирование (`Spearman`, `Top-33% Hit Rate`) и относительные сдвиги факторов SHAP, а не на точный абсолютный охват.",
-        "- Все признаки (включая `TF-IDF + TruncatedSVD` и скользящую медиану таргета) считаются строго без заглядывания в будущее.",
+        "- Из `post_text` полностью вычищены буквальные теги `HOOK`/`FINAL`/`[1]` и OCR-мусор.",
+        "- Шумные/переобучающиеся признаки (`hour_local`, `hour_sin/cos`, `hours_since_prev_post`, `dow`, `text_source`) заменены на гладкий слот времени (`time_slot_ord`, `is_prime_time`) и раздельные признаки **Хук / Тело**.",
+        "- Добавлены веса свежести (Concept Drift) и качества источника текста.",
+        "- Встроен детектор новизны (`NoveltyDetector`, k-NN косинусная дистанция) и калиброванный шанс попадания в Top-33%.",
     ])
 
     report_path.write_text("\n".join(lines), encoding="utf-8")

@@ -1,0 +1,6 @@
+# Full local development, OCR, ingestion, and test dependencies
+-r requirements.txt
+pyarrow>=15.0
+easyocr>=1.7
+pillow>=10.0
+pytest>=8.0

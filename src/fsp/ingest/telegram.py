@@ -415,11 +415,23 @@ def parse_telegram(
             )
             continue
 
+        plain_clean = clean_whitespace(text)
+        if len(plain_clean) < 25:
+            rejected.append(
+                {
+                    "msg_id": msg_id,
+                    "msg_date": msg_date,
+                    "reason": "junk_plain_short",
+                    "text_preview": text[:200],
+                }
+            )
+            continue
+
         units.append(
             {
                 "kind": "plain",
                 "text_raw": text.strip(),
-                "text_clean": clean_whitespace(text),
+                "text_clean": plain_clean,
                 "hook": "",
                 "slides": "[]",
                 "final": "",
