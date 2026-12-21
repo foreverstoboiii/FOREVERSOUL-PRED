@@ -4,58 +4,82 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Reach Studio</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23141416'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f5f5f7'/%3E%3C/svg%3E" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131317'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f4f4f5'/%3E%3C/svg%3E" />
 <style>
   :root {
     color-scheme: dark;
-    --bg: #09090b;
-    --surface: #141416;
-    --surface-2: #1f1f23;
-    --surface-3: #2a2a2f;
+    --bg: #08080a;
+    --well: #0d0d10;
+    --surface: #131317;
+    --surface-2: #1c1c22;
+    --surface-3: #26262e;
     --ink: #f4f4f5;
     --muted: #8e8e93;
-    --highlight: rgba(255, 255, 255, 0.06);
-    --line: rgba(255, 255, 255, 0.07);
+    --bevel-top: rgba(255, 255, 255, 0.085);
+    --highlight: rgba(255, 255, 255, 0.08);
+    --line: rgba(255, 255, 255, 0.06);
     --line-strong: rgba(255, 255, 255, 0.14);
     --focus-ring: rgba(244, 244, 245, 0.55);
+    --shadow-panel: inset 0 1px 0 var(--bevel-top), inset 0 0 0 1px rgba(255, 255, 255, 0.035), 0 1px 2px rgba(0, 0, 0, 0.45), 0 12px 28px -16px rgba(0, 0, 0, 0.65);
+    --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+    --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --shadow-btn-primary: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(0, 0, 0, 0.5);
+    --btn-grad: linear-gradient(180deg, #fafafa 0%, #e4e4e7 100%);
     --pos: #34c759;
     --pos-muted: #58b87d;
+    --pos-cap: #6ee7a0;
     --pos-soft: rgba(52, 199, 89, 0.13);
     --neg: #ff6961;
+    --neg-cap: #ff9a94;
     --neg-soft: rgba(255, 105, 97, 0.13);
+    --neu-cap: #a8b4ae;
     --amber: #ffd166;
     --amber-soft: rgba(255, 209, 102, 0.12);
     --btn-bg: #f4f4f5;
     --btn-fg: #09090b;
+    --track-top: rgba(0, 0, 0, 0.55);
+    --track-bot: rgba(255, 255, 255, 0.07);
+    --grain-opacity: 0.022;
     --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
     --radius-lg: 16px;
     --radius-md: 10px;
     --radius-sm: 8px;
   }
   [data-theme="light"] {
     color-scheme: light;
-    --bg: #f5f5f7;
-    --surface: #ffffff;
-    --surface-2: #f2f2f5;
-    --surface-3: #e5e5ea;
+    --bg: #eceef2;
+    --well: #e2e4ea;
+    --surface: #fafafb;
+    --surface-2: #eff0f4;
+    --surface-3: #ffffff;
     --ink: #1d1d1f;
-    --muted: #6e6e73;
-    --highlight: rgba(255, 255, 255, 0.9);
+    --muted: #5f6066;
+    --bevel-top: rgba(255, 255, 255, 0.95);
+    --highlight: rgba(255, 255, 255, 0.95);
     --line: rgba(0, 0, 0, 0.07);
-    --line-strong: rgba(0, 0, 0, 0.14);
+    --line-strong: rgba(0, 0, 0, 0.16);
     --focus-ring: rgba(29, 29, 31, 0.5);
+    --shadow-panel: inset 0 1px 0 var(--bevel-top), inset 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 24px -16px rgba(0, 0, 0, 0.14);
+    --shadow-well: inset 0 1px 3px rgba(0, 0, 0, 0.12), inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+    --shadow-key: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 1px 2px rgba(0, 0, 0, 0.10);
+    --shadow-btn-primary: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 1px 2px rgba(0, 0, 0, 0.22);
+    --btn-grad: linear-gradient(180deg, #2c2c30 0%, #18181b 100%);
     --pos: #1f7a44;
     --pos-muted: #248a4f;
+    --pos-cap: #166534;
     --pos-soft: rgba(31, 122, 68, 0.10);
     --neg: #c9342b;
+    --neg-cap: #991b1b;
     --neg-soft: rgba(201, 52, 43, 0.10);
+    --neu-cap: #5c6662;
     --amber: #946200;
     --amber-soft: rgba(148, 98, 0, 0.10);
     --btn-bg: #1d1d1f;
     --btn-fg: #ffffff;
+    --track-top: rgba(0, 0, 0, 0.16);
+    --track-bot: rgba(255, 255, 255, 0.85);
+    --grain-opacity: 0.016;
   }
 
   * { box-sizing: border-box; }
@@ -64,11 +88,22 @@
     padding: 0;
     background: var(--bg);
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     height: 100%;
+    overflow: hidden;
     caret-color: var(--ink);
   }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  header, main { position: relative; z-index: 1; }
 
   /* Custom subtle scrollbars */
   * {
@@ -112,16 +147,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: rgba(9, 9, 11, 0.88);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--bg);
     border-bottom: 1px solid var(--line);
-    position: sticky;
-    top: 0;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02);
     z-index: 20;
   }
   .brand-name {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
     font-weight: 600;
     letter-spacing: -0.025em;
     line-height: 1;
@@ -134,19 +166,23 @@
     font-family: inherit;
     font-size: 0.81rem;
     font-weight: 500;
-    padding: 7px 12px;
+    padding: 6px 12px;
     border-radius: 999px;
     cursor: pointer;
-    transition: color 180ms var(--spring), background-color 180ms var(--spring), transform 140ms var(--spring);
+    transition: color 180ms var(--spring), background-color 180ms var(--spring), box-shadow 180ms var(--spring), transform 140ms var(--spring);
   }
   .nav-btn:hover { color: var(--ink); }
-  .nav-btn:active { transform: scale(0.97); }
-  .nav-btn.active { color: var(--ink); background: var(--surface-2); }
+  .nav-btn:active { transform: translateY(1px) scale(0.98); }
+  .nav-btn.active {
+    color: var(--ink);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-key);
+  }
   .theme-btn {
     margin-left: 6px;
     background: var(--surface);
     border: none;
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-key);
     color: var(--muted);
     width: 30px;
     height: 30px;
@@ -158,7 +194,7 @@
     transition: color 180ms var(--spring), background-color 180ms var(--spring), transform 140ms var(--spring);
   }
   .theme-btn:hover { color: var(--ink); background: var(--surface-2); }
-  .theme-btn:active { transform: scale(0.94); }
+  .theme-btn:active { transform: translateY(1px) scale(0.94); }
 
   /* Views */
   .view { display: none; }
@@ -193,19 +229,20 @@
     flex-direction: column;
     background: var(--surface);
     border-radius: var(--radius-lg);
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-panel);
     overflow: hidden;
     min-height: 220px;
   }
   .canvas-head {
-    padding: 14px 20px 10px 20px;
+    padding: 13px 20px 10px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: var(--muted);
     border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02) 0%, transparent 100%);
   }
   .struct-pills {
     display: flex;
@@ -214,29 +251,66 @@
     flex-wrap: wrap;
   }
   .struct-pill {
-    font-size: 0.68rem;
+    font-family: var(--mono);
+    font-size: 0.65rem;
     font-weight: 500;
     padding: 2px 7px;
     border-radius: 999px;
-    background: var(--surface-2);
+    background: var(--well);
+    box-shadow: var(--shadow-well);
     color: var(--muted);
-    transition: color 180ms var(--spring), background-color 180ms var(--spring);
+    transition: color 180ms var(--spring), background-color 180ms var(--spring), box-shadow 180ms var(--spring);
   }
   .struct-pill.on {
     color: var(--ink);
-    background: var(--surface-3);
+    background: var(--surface-2);
+    box-shadow: var(--shadow-key);
+  }
+  .editor-body {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 160px;
+    overflow: hidden;
+    display: flex;
+  }
+  .editor-backdrop {
+    position: absolute;
+    inset: 0;
+    padding: 18px 20px;
+    pointer-events: none;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    font-family: inherit;
+    font-size: 0.97rem;
+    line-height: 1.64;
+    color: transparent;
+    user-select: none;
+  }
+  .tag-band {
+    display: inline-block;
+    padding: 0 6px;
+    margin: 0 -6px;
+    border-radius: 4px;
+    background: var(--surface-2);
+    box-shadow: inset 2px 0 0 var(--line-strong);
+    color: transparent;
   }
   .canvas-area {
+    position: relative;
+    z-index: 1;
     flex: 1 1 auto;
     width: 100%;
+    height: 100%;
     border: none;
     background: transparent;
     color: var(--ink);
     padding: 18px 20px;
     resize: none;
     font-family: inherit;
-    font-size: 0.98rem;
-    line-height: 1.62;
+    font-size: 0.97rem;
+    line-height: 1.64;
     min-height: 160px;
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
@@ -248,7 +322,7 @@
     padding: 10px 14px;
     background: var(--surface);
     border-radius: var(--radius-md);
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-panel);
     gap: 10px;
     grid-template-columns: 1fr 120px;
     align-items: center;
@@ -257,7 +331,8 @@
   .extra-input {
     width: 100%;
     height: 36px;
-    background: var(--surface-2);
+    background: var(--well);
+    box-shadow: var(--shadow-well);
     color: var(--ink);
     border: none;
     border-radius: var(--radius-sm);
@@ -267,7 +342,7 @@
     font-variant-numeric: tabular-nums;
     transition: background-color 160ms ease;
   }
-  .extra-input:hover { background: var(--surface-3); }
+  .extra-input:hover { background: var(--surface-2); }
 
   /* Single-row bottom toolbar */
   .toolbar {
@@ -277,16 +352,17 @@
     padding: 7px 8px;
     background: var(--surface);
     border-radius: var(--radius-md);
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-panel);
     flex-wrap: nowrap;
   }
 
-  /* iOS Segmented Control with sliding pill */
+  /* iOS Segmented Control with sliding machined key */
   .seg {
     position: relative;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    background: var(--bg);
+    background: var(--well);
+    box-shadow: var(--shadow-well);
     border-radius: 999px;
     padding: 3px;
     flex-shrink: 0;
@@ -300,7 +376,7 @@
     width: calc((100% - 6px) / 3);
     background: var(--surface-3);
     border-radius: 999px;
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-key);
     transition: transform 280ms var(--spring);
     pointer-events: none;
   }
@@ -330,7 +406,8 @@
   }
   input[type="date"], input[type="time"] {
     height: 30px;
-    background: var(--surface-2);
+    background: var(--well);
+    box-shadow: var(--shadow-well);
     color: var(--ink);
     border: none;
     border-radius: var(--radius-sm);
@@ -341,7 +418,7 @@
     font-weight: 500;
     transition: background-color 160ms ease;
   }
-  input[type="date"]:hover, input[type="time"]:hover { background: var(--surface-3); }
+  input[type="date"]:hover, input[type="time"]:hover { background: var(--surface-2); }
 
   .tb-spacer { flex: 1 1 auto; }
   .tb-toggle {
@@ -358,13 +435,14 @@
     transition: color 160ms ease, background-color 160ms ease, transform 140ms var(--spring);
   }
   .tb-toggle:hover, .tb-toggle.active { color: var(--ink); background: var(--surface-2); }
-  .tb-toggle:active { transform: scale(0.97); }
+  .tb-toggle:active { transform: translateY(1px) scale(0.97); }
 
   .eval-btn {
     position: relative;
     height: 32px;
     padding: 0 12px;
-    background: var(--btn-bg);
+    background: var(--btn-grad);
+    box-shadow: var(--shadow-btn-primary);
     color: var(--btn-fg);
     border: none;
     border-radius: 999px;
@@ -377,10 +455,10 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    transition: opacity 160ms ease, transform 140ms var(--spring);
+    transition: opacity 160ms ease, transform 140ms var(--spring), box-shadow 140ms var(--spring);
   }
-  .eval-btn:hover { opacity: 0.9; }
-  .eval-btn:active { transform: scale(0.97); }
+  .eval-btn:hover { opacity: 0.94; }
+  .eval-btn:active { transform: translateY(1px) scale(0.985); }
   .eval-btn:disabled { opacity: 0.45; cursor: wait; }
   .stale-dot {
     display: none;
@@ -390,7 +468,7 @@
     background: var(--amber);
   }
   .eval-btn.dirty .stale-dot { display: inline-block; }
-  .kbd { font-size: 0.68rem; opacity: 0.58; font-weight: 500; }
+  .kbd { font-family: var(--mono); font-size: 0.65rem; opacity: 0.62; font-weight: 500; }
 
   /* Right Instrument Pane */
   .pane-right {
@@ -409,7 +487,7 @@
     background: var(--surface);
     border-radius: var(--radius-lg);
     padding: 20px 22px;
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-panel);
     transition: opacity 240ms var(--spring);
   }
 
@@ -435,6 +513,7 @@
   .ghost-btn {
     background: var(--surface-2);
     border: none;
+    box-shadow: var(--shadow-key);
     color: var(--ink);
     padding: 6px 12px;
     border-radius: 999px;
@@ -448,7 +527,7 @@
     transition: background-color 160ms ease, transform 140ms var(--spring);
   }
   .ghost-btn:hover { background: var(--surface-3); }
-  .ghost-btn:active { transform: scale(0.97); }
+  .ghost-btn:active { transform: translateY(1px) scale(0.98); }
   .pin-dot {
     width: 6px;
     height: 6px;
@@ -458,25 +537,38 @@
   }
   .ghost-btn.pinned .pin-dot { display: inline-block; }
 
-  /* Card 1: Spectrum Gauge + A/B */
+  /* Card 1: Precision Vernier Gauge + A/B */
   .gauge-head {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
-  .mult-wrap { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .mult-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .mult-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .hero-mult {
-    font-size: 2.35rem;
+    font-size: 2.55rem;
     font-weight: 600;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     transition: color 220ms ease;
   }
+  .ab-inline-delta {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.4;
+  }
+  .ab-inline-delta.pos { color: var(--pos-muted); background: var(--pos-soft); }
+  .ab-inline-delta.neg { color: var(--neg); background: var(--neg-soft); }
+  .ab-inline-delta.neu { color: var(--muted); background: var(--surface-2); }
   .hero-verdict {
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
@@ -511,11 +603,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 8px 12px;
+    padding: 7px 12px;
     margin-bottom: 12px;
-    background: var(--surface-2);
+    background: var(--well);
+    box-shadow: var(--shadow-well);
     border-radius: var(--radius-sm);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
   }
   .ab-reset {
@@ -531,9 +624,9 @@
   }
   .ab-reset:hover { color: var(--ink); }
 
-  .spectrum-svg { width: 100%; display: block; transition: opacity 220ms ease; }
-  .sp-lbl { fill: var(--muted); font-family: inherit; font-size: 10.5px; }
-  .sp-num { fill: var(--muted); font-family: inherit; font-size: 10px; font-variant-numeric: tabular-nums; }
+  .spectrum-svg { width: 100%; display: block; transition: opacity 220ms ease; overflow: visible; }
+  .sp-lbl { fill: var(--muted); font-family: inherit; font-size: 9.5px; }
+  .sp-num { fill: var(--muted); font-family: var(--mono); font-size: 9.2px; font-variant-numeric: tabular-nums; }
   .sp-marker { transition: transform 420ms var(--spring); }
 
   .warn-banner {
@@ -583,18 +676,40 @@
   .shap-name { font-size: 0.81rem; font-weight: 500; display: flex; align-items: center; gap: 6px; }
   .shap-caret { color: var(--muted); font-size: 0.62rem; transition: transform 220ms var(--spring); display: inline-block; }
   .shap-item.open .shap-caret { transform: rotate(90deg); }
-  .shap-track { position: relative; height: 8px; }
-  .shap-zero { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--line-strong); }
-  .shap-bar-wrap { position: absolute; top: 1px; height: 6px; }
+  .shap-track {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--well);
+    box-shadow: var(--shadow-well);
+  }
+  .shap-zero {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .shap-bar-wrap { position: absolute; top: 0; height: 6px; }
   .shap-bar {
     width: 100%;
     height: 100%;
-    border-radius: 3px;
     transform: scaleX(0);
     transition: transform 420ms var(--spring);
   }
-  .shap-bar.pos { background: var(--pos-muted); transform-origin: left center; }
-  .shap-bar.neg { background: var(--neg); transform-origin: right center; }
+  .shap-bar.pos {
+    background: linear-gradient(90deg, rgba(88, 184, 125, 0.22) 0%, var(--pos-muted) 100%);
+    border-right: 2px solid var(--pos-cap);
+    border-radius: 0 2px 2px 0;
+    transform-origin: left center;
+  }
+  .shap-bar.neg {
+    background: linear-gradient(270deg, rgba(255, 105, 97, 0.22) 0%, var(--neg) 100%);
+    border-left: 2px solid var(--neg-cap);
+    border-radius: 2px 0 0 2px;
+    transform-origin: right center;
+  }
   .shap-item.shown .shap-bar { transform: scaleX(1); }
   .shap-pct {
     font-size: 0.78rem;
@@ -635,7 +750,7 @@
   .copy-btn {
     background: var(--surface);
     border: none;
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-key);
     color: var(--ink);
     padding: 7px 14px;
     border-radius: 999px;
@@ -646,7 +761,7 @@
     transition: background-color 160ms ease, color 160ms ease, transform 140ms var(--spring);
   }
   .copy-btn:hover { background: var(--surface-2); }
-  .copy-btn:active { transform: scale(0.97); }
+  .copy-btn:active { transform: translateY(1px) scale(0.98); }
   .copy-btn.copied { color: var(--pos-muted); }
   .text-toggle {
     background: none;
@@ -664,18 +779,22 @@
     display: none;
     margin: 0;
     padding: 14px 16px;
-    background: var(--surface);
+    background: var(--well);
     border-radius: var(--radius-md);
-    box-shadow: inset 0 1px 0 var(--highlight);
-    font-family: inherit;
-    font-size: 0.76rem;
+    box-shadow: var(--shadow-well);
+    font-family: var(--mono);
+    font-size: 0.73rem;
     line-height: 1.55;
     white-space: pre-wrap;
     color: var(--muted);
   }
   .brief-pre.open { display: block; }
 
-  /* Tab 2: Model Check */
+  /* Tab 2: Model Check (isolated scroll container) */
+  .audit-scroll {
+    height: calc(100vh - 52px);
+    overflow-y: auto;
+  }
   .audit-wrap {
     max-width: 1080px;
     margin: 0 auto;
@@ -711,7 +830,7 @@
     background: var(--surface);
     border-radius: var(--radius-lg);
     padding: 16px 18px;
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-panel);
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -741,7 +860,7 @@
     background: var(--surface);
     border-radius: var(--radius-lg);
     padding: 20px 22px;
-    box-shadow: inset 0 1px 0 var(--highlight);
+    box-shadow: var(--shadow-panel);
   }
   .panel.full { grid-column: 1 / -1; }
   .panel-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
@@ -774,18 +893,41 @@
   .perm-num { font-variant-numeric: tabular-nums; text-align: right; }
 
   .svg-chart { width: 100%; display: block; overflow: visible; }
-  .svg-lbl { fill: var(--muted); font-family: inherit; font-size: 11px; }
-  .svg-val { fill: var(--ink); font-family: inherit; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+  .svg-lbl { fill: var(--muted); font-family: inherit; font-size: 10.5px; }
+  .svg-val { fill: var(--ink); font-family: var(--mono); font-size: 9.8px; font-variant-numeric: tabular-nums; }
   .svg-bar-grow { transform-box: fill-box; transform-origin: center bottom; animation: barRise 520ms var(--spring) both; }
   @keyframes barRise {
     from { transform: scaleY(0); }
     to { transform: scaleY(1); }
   }
+  .chart-hit { cursor: default; }
+  .chart-hit .hit-bar { transition: opacity 150ms ease, filter 150ms ease; }
+  .chart-hit:hover .hit-bar { opacity: 1 !important; filter: brightness(1.18); }
+  .chart-tooltip {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    background: var(--surface-2);
+    color: var(--ink);
+    box-shadow: var(--shadow-panel);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    white-space: pre-line;
+    opacity: 0;
+    transform: translate(-50%, -115%);
+    transition: opacity 120ms ease;
+  }
+  .chart-tooltip.visible { opacity: 1; }
   .legend-inline { display: flex; gap: 14px; margin-bottom: 10px; font-size: 0.73rem; color: var(--muted); }
   .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 
   /* Mobile */
   @media (max-width: 960px) {
+    html, body { height: auto; overflow: visible; }
+    .audit-scroll { height: auto; overflow: visible; }
     .topbar { padding: 0 14px; }
     .studio { grid-template-columns: 1fr; height: auto; overflow: visible; }
     .pane-left { padding: 12px 14px 8px 14px; height: auto; }
@@ -836,8 +978,11 @@
             </div>
             <span class="num" id="charCount">0 симв.</span>
           </div>
-          <label for="draftText" class="sr-only">Текст поста или слайдов</label>
-          <textarea class="canvas-area" id="draftText" aria-label="Текст поста или слайдов" placeholder="[HOOK]&#10;Ты не устал от людей.&#10;Ты устал притворяться.&#10;&#10;[1]&#10;Каждый день ты надеваешь маску...&#10;&#10;[FINAL]&#10;Сними её."></textarea>
+          <div class="editor-body">
+            <div class="editor-backdrop" id="editorBackdrop" aria-hidden="true"></div>
+            <label for="draftText" class="sr-only">Текст поста или слайдов</label>
+            <textarea class="canvas-area" id="draftText" aria-label="Текст поста или слайдов" placeholder="[HOOK]&#10;Ты не устал от людей.&#10;Ты устал притворяться.&#10;&#10;[1]&#10;Каждый день ты надеваешь маску...&#10;&#10;[FINAL]&#10;Сними её."></textarea>
+          </div>
         </div>
 
         <div class="extra-drawer" id="extraDrawer">
@@ -881,16 +1026,19 @@
   </section>
 
   <section id="view-audit" class="view">
-    <div class="audit-wrap">
-      <div class="audit-head">
-        <h2>Проверка модели</h2>
-        <p id="auditMeta">Загрузка...</p>
+    <div class="audit-scroll">
+      <div class="audit-wrap">
+        <div class="audit-head">
+          <h2>Проверка модели</h2>
+          <p id="auditMeta">Загрузка...</p>
+        </div>
+        <div class="health-grid" id="healthGrid"></div>
+        <div class="audit-grid" id="auditGrid"></div>
       </div>
-      <div class="health-grid" id="healthGrid"></div>
-      <div class="audit-grid" id="auditGrid"></div>
     </div>
   </section>
 </main>
+<div id="chartTooltip" class="chart-tooltip" role="tooltip" aria-hidden="true"></div>
 
 <script>
 (() => {
@@ -982,9 +1130,26 @@
     $("#submitBtn").classList.remove("dirty");
   }
 
+  function updateBackdrop(text) {
+    const bd = $("#editorBackdrop");
+    if (!bd) return;
+    const html = esc(text).replace(/^(\s*\[(?:HOOK|FINAL|\d+)\]\s*)$/gm, '<span class="tag-band">$1</span>');
+    bd.innerHTML = html + (text.endsWith("\n") ? "\n" : "");
+    const ta = $("#draftText");
+    bd.scrollTop = ta.scrollTop;
+    bd.scrollLeft = ta.scrollLeft;
+  }
+
   $("#draftText").addEventListener("input", (e) => {
     updateStructure(e.target.value);
+    updateBackdrop(e.target.value);
     markDirty();
+  });
+  $("#draftText").addEventListener("scroll", (e) => {
+    const bd = $("#editorBackdrop");
+    if (!bd) return;
+    bd.scrollTop = e.target.scrollTop;
+    bd.scrollLeft = e.target.scrollLeft;
   });
   ["captionText", "durationS", "pubDate", "pubTime"].forEach((id) => {
     $("#" + id).addEventListener("input", markDirty);
@@ -996,6 +1161,7 @@
       "[HOOK]\nТы не устал от людей.\nТы устал притворяться.\n\n[1]\nМы годами учимся быть удобными, кивать, соглашаться и сглаживать углы.\n\n[FINAL]\nПопробуй завтра сказать «нет» и ничего не объяснять.";
     $("#draftText").value = sample;
     updateStructure(sample);
+    updateBackdrop(sample);
     runPredict();
   });
 
@@ -1090,18 +1256,45 @@
     const dotColor = untrusted
       ? "var(--muted)"
       : (r.verdict_level === "strong" ? "var(--pos-muted)" : (r.verdict_level === "weak" ? "var(--neg)" : "var(--ink)"));
+    const capColor = untrusted
+      ? "var(--neu-cap)"
+      : (r.verdict_level === "strong" ? "var(--pos-cap)" : (r.verdict_level === "weak" ? "var(--neg-cap)" : "var(--ink)"));
+
+    const majorTicks = [0.5, 0.75, 1.0, 1.5, 2.0];
+    const minorTicks = [0.6, 0.85, 1.25, 1.75];
+    const ticksSvg =
+      minorTicks.map((t) => {
+        const tx = multToX(t).toFixed(1);
+        return `<line x1="${tx}" y1="36" x2="${tx}" y2="40" stroke="var(--line-strong)" stroke-width="1" />`;
+      }).join("") +
+      majorTicks.map((t) => {
+        const tx = multToX(t).toFixed(1);
+        const isOne = t === 1.0;
+        const lbl = isOne ? "×1.0" : `×${t}`;
+        return `<line x1="${tx}" y1="${isOne ? 13 : 36}" x2="${tx}" y2="${isOne ? 44 : 43}" stroke="${isOne ? "var(--line-strong)" : "var(--muted)"}" stroke-width="${isOne ? 1.2 : 1}" ${isOne ? 'stroke-dasharray="2 2"' : 'opacity="0.7"'} />
+                <text class="sp-num" x="${tx}" y="58" text-anchor="middle" ${isOne ? 'style="fill:var(--ink)"' : ""}>${lbl}</text>`;
+      }).join("");
 
     const baseMarker = baselineA
-      ? `<circle cx="${multToX(baselineA.multiplier).toFixed(1)}" cy="22" r="4.8" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.6" />
-         <line x1="${multToX(baselineA.multiplier).toFixed(1)}" y1="22" x2="${xCur.toFixed(1)}" y2="22" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="2 2" opacity="0.55" />`
+      ? (() => {
+          const xBase = multToX(baselineA.multiplier);
+          const dm = r.multiplier - baselineA.multiplier;
+          const vecColor = Math.abs(dm) < 0.04 ? "var(--muted)" : (dm > 0 ? "var(--pos-muted)" : "var(--neg)");
+          return `<line x1="${xBase.toFixed(1)}" y1="29" x2="${xCur.toFixed(1)}" y2="29" stroke="${vecColor}" stroke-width="2" opacity="0.75" />
+                  <line x1="${xBase.toFixed(1)}" y1="19" x2="${xBase.toFixed(1)}" y2="39" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.8" />
+                  <circle cx="${xBase.toFixed(1)}" cy="29" r="3" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4" />`;
+        })()
       : "";
 
+    let inlineDeltaHtml = "";
     const abBar = baselineA
       ? (() => {
           const dm = r.multiplier - baselineA.multiplier;
           const isDead = Math.abs(dm) < 0.04;
           const dc = isDead ? "tone-neu" : (dm > 0 ? "tone-pos" : "tone-neg");
+          const ic = isDead ? "neu" : (dm > 0 ? "pos" : "neg");
           const deltaTxt = isDead ? "без значимых изменений" : `${dm >= 0 ? "+" : ""}${dm.toFixed(2)}`;
+          inlineDeltaHtml = `<span class="ab-inline-delta ${ic}">${isDead ? "≈ 0.00" : deltaTxt}</span>`;
           return `<div class="ab-bar">
             <span>База A: ×${baselineA.multiplier.toFixed(2)} → ×${r.multiplier.toFixed(2)} <span class="${dc}">(${deltaTxt})</span></span>
             <button type="button" class="ab-reset" id="resetBaseBtn">Сбросить</button>
@@ -1153,7 +1346,10 @@
         <div class="gauge-head">
           <div>
             <div class="mult-wrap ${untrusted ? "dimmed" : ""}">
-              <span class="hero-mult ${tone}" id="heroMult">×${r.multiplier.toFixed(2)}</span>
+              <div class="mult-top">
+                <span class="hero-mult ${tone}" id="heroMult">×${r.multiplier.toFixed(2)}</span>
+                ${inlineDeltaHtml}
+              </div>
               <span class="hero-verdict ${tone}">${esc(r.verdict)} (${r.pct_vs_median >= 0 ? "+" : ""}${r.pct_vs_median.toFixed(0)}%)</span>
             </div>
             <div class="meta-pills">
@@ -1167,17 +1363,24 @@
           </button>
         </div>
         ${abBar}
-        <svg class="spectrum-svg ${untrusted ? "dimmed" : ""}" viewBox="0 0 380 54" aria-label="Спектр прогноза">
-          <rect x="12" y="19" width="356" height="6" rx="3" fill="var(--surface-2)" />
-          <rect x="${xLo.toFixed(1)}" y="16" width="${Math.max(4, xHi - xLo).toFixed(1)}" height="12" rx="6" fill="var(--muted)" opacity="0.22" />
-          <line x1="${xZero.toFixed(1)}" y1="10" x2="${xZero.toFixed(1)}" y2="34" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="2 2" />
+        <svg class="spectrum-svg ${untrusted ? "dimmed" : ""}" viewBox="0 0 380 68" aria-label="Спектр прогноза">
+          <!-- Recessed groove track -->
+          <rect x="12" y="26" width="356" height="6" rx="3" fill="var(--well)" />
+          <line x1="14" y1="26.5" x2="366" y2="26.5" stroke="var(--track-top)" stroke-width="1" />
+          <line x1="14" y1="32.2" x2="366" y2="32.2" stroke="var(--track-bot)" stroke-width="0.75" />
+          <!-- 70% corridor smoked band + end brackets -->
+          <rect x="${xLo.toFixed(1)}" y="22" width="${Math.max(4, xHi - xLo).toFixed(1)}" height="14" rx="2" fill="var(--muted)" opacity="0.16" />
+          <path d="M ${(xLo + 3).toFixed(1)} 22 H ${xLo.toFixed(1)} V 36 H ${(xLo + 3).toFixed(1)}" fill="none" stroke="var(--line-strong)" stroke-width="1.4" />
+          <path d="M ${(xHi - 3).toFixed(1)} 22 H ${xHi.toFixed(1)} V 36 H ${(xHi - 3).toFixed(1)}" fill="none" stroke="var(--line-strong)" stroke-width="1.4" />
+          <!-- Calibrated ticks -->
+          ${ticksSvg}
           ${baseMarker}
+          <!-- Machined vertical vernier needle -->
           <g class="sp-marker" style="transform: translateX(${xCur.toFixed(1)}px)">
-            <circle cx="0" cy="22" r="6" fill="${dotColor}" stroke="var(--surface)" stroke-width="2" />
+            <rect x="-1.25" y="17" width="2.5" height="22" rx="1.2" fill="${dotColor}" />
+            <line x1="0" y1="18" x2="0" y2="38" stroke="${capColor}" stroke-width="0.75" opacity="0.85" />
+            <polygon points="0,17 -4,11.5 4,11.5" fill="${capColor}" />
           </g>
-          <text class="sp-lbl" x="12" y="48">Слабее</text>
-          <text class="sp-num" x="${xZero.toFixed(1)}" y="48" text-anchor="middle">×1.0</text>
-          <text class="sp-lbl" x="368" y="48" text-anchor="end">Сильнее</text>
         </svg>
         ${oodWarn}
         ${inputWarn}
@@ -1334,38 +1537,55 @@
       </tr>`;
     }).join("");
 
-    const expSvgH = Math.max(200, exps.length * 30 + 24);
+    const expSvgH = Math.max(200, exps.length * 32 + 26);
     const expMax = Math.max(0.25, ...exps.map((e) => Math.max(Math.abs(e.tg_cv_spearman), Math.abs(e.test_spearman))));
     const expBars = exps.map((e, i) => {
-      const y = i * 30 + 12;
+      const y = i * 32 + 12;
       const zeroX = 195;
-      const scale = 135 / expMax;
+      const scale = 128 / expMax;
       const cvW = Math.abs(e.tg_cv_spearman) * scale;
       const teW = Math.abs(e.test_spearman) * scale;
+      const cvX = e.tg_cv_spearman >= 0 ? zeroX : zeroX - cvW;
+      const teX = e.test_spearman >= 0 ? zeroX : zeroX - teW;
+      const cvCapX = e.tg_cv_spearman >= 0 ? zeroX + cvW : zeroX - cvW;
+      const teCapX = e.test_spearman >= 0 ? zeroX + teW : zeroX - teW;
       const label = STAGE_LABELS[e.exp_id] || e.exp_id;
-      const cvFmt = `${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(2)}`;
-      const teFmt = `${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(2)}`;
+      const cvFmt = `${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(3)}`;
+      const teFmt = `${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(3)}`;
+      const tip = `${label}\nCV ${cvFmt}   Тест ${teFmt}`;
       return `
-        <text class="svg-lbl" x="0" y="${y + 12}">${esc(label)}</text>
-        <rect x="${e.tg_cv_spearman >= 0 ? zeroX : zeroX - cvW}" y="${y}" width="${cvW}" height="8" rx="2" fill="#7d8c85" opacity="0.82"/>
-        <rect x="${e.test_spearman >= 0 ? zeroX : zeroX - teW}" y="${y + 10}" width="${teW}" height="8" rx="2" fill="var(--pos-muted)"/>
-        <text class="svg-val" x="${Math.max(zeroX + teW, zeroX + cvW) + 8}" y="${y + 14}">${cvFmt} / ${teFmt}</text>`;
+        <g class="chart-hit" data-tip="${esc(tip)}">
+          <rect x="0" y="${y - 3}" width="420" height="26" fill="transparent" />
+          <text class="svg-lbl" x="0" y="${y + 13}">${esc(label)}</text>
+          <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="8" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
+          ${cvW > 1 ? `<line x1="${cvCapX.toFixed(1)}" y1="${y}" x2="${cvCapX.toFixed(1)}" y2="${y + 8}" stroke="var(--neu-cap)" stroke-width="1.5"/>` : ""}
+          <rect class="hit-bar" x="${teX.toFixed(1)}" y="${y + 10}" width="${teW.toFixed(1)}" height="8" rx="1.5" fill="${e.test_spearman >= 0 ? "url(#gPosR)" : "url(#gNegL)"}" opacity="0.9"/>
+          ${teW > 1 ? `<line x1="${teCapX.toFixed(1)}" y1="${y + 10}" x2="${teCapX.toFixed(1)}" y2="${y + 18}" stroke="${e.test_spearman >= 0 ? "var(--pos-cap)" : "var(--neg-cap)"}" stroke-width="1.5"/>` : ""}
+          <text class="svg-val" x="${(Math.max(zeroX + teW, zeroX + cvW) + 8).toFixed(1)}" y="${y + 14}">${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(2)} / ${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(2)}</text>
+        </g>`;
     }).join("");
 
     const slots = a.time_slots || [];
-    const tsSvgH = Math.max(140, slots.length * 30 + 20);
+    const tsSvgH = Math.max(140, slots.length * 32 + 22);
     const tsMax = Math.max(1.5, ...slots.map((s) => s.median_mult));
     const tsBars = slots.map((s, i) => {
-      const y = i * 30 + 10;
-      const w = (s.median_mult / tsMax) * 200;
+      const y = i * 32 + 10;
+      const w = (s.median_mult / tsMax) * 196;
       const lbl = s.low_sample ? `${s.label} (${s.n} · мало)` : `${s.label} (${s.n})`;
-      const fill = s.low_sample ? "#6e6e73" : (s.median_mult >= 1 ? "var(--pos-muted)" : "#7d8c85");
+      const fill = s.low_sample ? "url(#gLowR)" : (s.median_mult >= 1 ? "url(#gPosR)" : "url(#gNeuR)");
+      const cap = s.low_sample ? "var(--muted)" : (s.median_mult >= 1 ? "var(--pos-cap)" : "var(--neu-cap)");
+      const tip = `${s.label}\n×${s.median_mult.toFixed(2)} к норме   n=${s.n}${s.low_sample ? " (мало данных)" : ""}`;
       return `
-        <text class="svg-lbl" x="0" y="${y + 13}">${esc(lbl)}</text>
-        <rect x="155" y="${y + 2}" width="${w.toFixed(1)}" height="14" rx="3" fill="${fill}" opacity="${s.low_sample ? "0.42" : "0.86"}"/>
-        <text class="svg-val" x="${(162 + w).toFixed(1)}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>`;
+        <g class="chart-hit" data-tip="${esc(tip)}">
+          <rect x="0" y="${y - 2}" width="420" height="24" fill="transparent" />
+          <text class="svg-lbl" x="0" y="${y + 13}">${esc(lbl)}</text>
+          <rect x="155" y="${y + 3}" width="196" height="12" rx="2" fill="var(--well)" />
+          <rect class="hit-bar" x="155" y="${y + 3}" width="${w.toFixed(1)}" height="12" rx="1.5" fill="${fill}" opacity="${s.low_sample ? "0.5" : "0.88"}"/>
+          <line x1="${(155 + w).toFixed(1)}" y1="${y + 3}" x2="${(155 + w).toFixed(1)}" y2="${y + 15}" stroke="${cap}" stroke-width="1.5" opacity="${s.low_sample ? "0.6" : "0.95"}"/>
+          <text class="svg-val" x="${(162 + w).toFixed(1)}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>
+        </g>`;
     }).join("");
-    const oneX = 155 + (1.0 / tsMax) * 200;
+    const oneX = 155 + (1.0 / tsMax) * 196;
 
     const resids = a.oof_residuals || [];
     const bins = 20, minR = -2.2, maxR = 2.8;
@@ -1379,7 +1599,21 @@
     const xOf = (v) => 36 + ((v - minR) / (maxR - minR)) * 372;
     const rBars = counts.map((c, i) => {
       const h = (c / maxC) * 102;
-      return `<rect class="svg-bar-grow" style="animation-delay:${i * 18}ms" x="${(36 + (i / bins) * 372).toFixed(1)}" y="${(118 - h).toFixed(1)}" width="${(372 / bins - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="#7d8c85" opacity="0.78"/>`;
+      const bx = 36 + (i / bins) * 372;
+      const bWidth = 372 / bins - 2;
+      const by = 118 - h;
+      const lo = minR + i * bw;
+      const hi = lo + bw;
+      const inBand = hi >= a.res_q15 && lo <= a.res_q85;
+      const tip = `[${lo.toFixed(2)}, ${hi.toFixed(2)}] · ${c} пост.`;
+      return `
+        <g class="chart-hit" data-tip="${esc(tip)}">
+          <rect x="${bx.toFixed(1)}" y="12" width="${(bWidth + 2).toFixed(1)}" height="106" fill="transparent" />
+          <g class="svg-bar-grow" style="animation-delay:${i * 18}ms">
+            <rect class="hit-bar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bWidth.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${inBand ? "url(#gHistPos)" : "url(#gHistNeu)"}" opacity="${inBand ? "0.9" : "0.72"}"/>
+            ${c > 0 ? `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + bWidth).toFixed(1)}" y2="${by.toFixed(1)}" stroke="${inBand ? "var(--pos-cap)" : "var(--neu-cap)"}" stroke-width="1.5" opacity="0.9"/>` : ""}
+          </g>
+        </g>`;
     }).join("");
     const q15x = xOf(a.res_q15), q85x = xOf(a.res_q85), zX = xOf(0.0);
 
@@ -1401,10 +1635,19 @@
           <span class="info-tip" title="Ранговая корреляция Spearman на CV и на отложенном будущем тесте (CV / Тест).">?</span>
         </div>
         <div class="legend-inline">
-          <span><span class="legend-dot" style="background:#7d8c85"></span>CV</span>
+          <span><span class="legend-dot" style="background:var(--neu-cap)"></span>CV</span>
           <span><span class="legend-dot" style="background:var(--pos-muted)"></span>Тест</span>
         </div>
         <svg class="svg-chart" viewBox="0 0 420 ${expSvgH}">
+          <defs>
+            <linearGradient id="gPosR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.22"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.92"/></linearGradient>
+            <linearGradient id="gNegL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#ff6961" stop-opacity="0.22"/><stop offset="100%" stop-color="#ff6961" stop-opacity="0.92"/></linearGradient>
+            <linearGradient id="gNeuR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
+            <linearGradient id="gNeuL" x1="1" y1="0" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.2"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.88"/></linearGradient>
+            <linearGradient id="gLowR" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#6e6e73" stop-opacity="0.16"/><stop offset="100%" stop-color="#6e6e73" stop-opacity="0.6"/></linearGradient>
+            <linearGradient id="gHistPos" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#58b87d" stop-opacity="0.18"/><stop offset="100%" stop-color="#58b87d" stop-opacity="0.82"/></linearGradient>
+            <linearGradient id="gHistNeu" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#8b9691" stop-opacity="0.16"/><stop offset="100%" stop-color="#8b9691" stop-opacity="0.72"/></linearGradient>
+          </defs>
           <line x1="195" y1="4" x2="195" y2="${expSvgH - 8}" stroke="var(--line-strong)" stroke-dasharray="3 3"/>
           ${expBars}
         </svg>
@@ -1427,17 +1670,42 @@
           <span class="info-tip" title="Ошибки прогноза на кросс-валидации. Выделенная область покрывает 70% наблюдений и задаёт коридор прогноза.">?</span>
         </div>
         <svg class="svg-chart" viewBox="0 0 420 148">
-          <rect x="${q15x.toFixed(1)}" y="12" width="${(q85x - q15x).toFixed(1)}" height="106" fill="var(--pos-muted)" opacity="0.12" rx="4"/>
+          <line x1="36" y1="18" x2="408" y2="18" stroke="var(--line)" stroke-width="1"/>
+          <line x1="36" y1="68" x2="408" y2="68" stroke="var(--line)" stroke-width="1"/>
+          <line x1="36" y1="118" x2="408" y2="118" stroke="var(--line-strong)" stroke-width="1"/>
+          <rect x="${q15x.toFixed(1)}" y="12" width="${(q85x - q15x).toFixed(1)}" height="106" fill="var(--pos-muted)" opacity="0.09" rx="3"/>
           <line x1="${zX.toFixed(1)}" y1="12" x2="${zX.toFixed(1)}" y2="118" stroke="var(--muted)" opacity="0.55" stroke-dasharray="3 3"/>
           ${rBars}
           <text class="svg-lbl" x="28" y="22" text-anchor="end">${maxC}</text>
           <text class="svg-lbl" x="28" y="118" text-anchor="end">0</text>
-          <text class="svg-lbl" x="${q15x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q15).toFixed(2)}</text>
-          <text class="svg-lbl" x="${zX.toFixed(1)}" y="136" text-anchor="middle">0</text>
-          <text class="svg-lbl" x="${q85x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q85).toFixed(2)}</text>
+          <text class="svg-val" x="${q15x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q15).toFixed(2)}</text>
+          <text class="svg-val" x="${zX.toFixed(1)}" y="136" text-anchor="middle">0</text>
+          <text class="svg-val" x="${q85x.toFixed(1)}" y="136" text-anchor="middle">${Number(a.res_q85).toFixed(2)}</text>
         </svg>
       </div>
     `;
+
+    bindChartTooltips();
+  }
+
+  function bindChartTooltips() {
+    const tipEl = $("#chartTooltip");
+    if (!tipEl) return;
+    document.querySelectorAll(".chart-hit").forEach((node) => {
+      node.addEventListener("mouseenter", () => {
+        tipEl.textContent = node.dataset.tip || "";
+        tipEl.classList.add("visible");
+        tipEl.setAttribute("aria-hidden", "false");
+      });
+      node.addEventListener("mousemove", (e) => {
+        tipEl.style.left = `${e.clientX}px`;
+        tipEl.style.top = `${e.clientY - 10}px`;
+      });
+      node.addEventListener("mouseleave", () => {
+        tipEl.classList.remove("visible");
+        tipEl.setAttribute("aria-hidden", "true");
+      });
+    });
   }
 })();
 </script>
