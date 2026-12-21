@@ -628,7 +628,18 @@
   .spectrum-svg { width: 100%; display: block; transition: opacity 220ms ease; overflow: visible; }
   .sp-lbl { fill: var(--muted); font-family: inherit; font-size: 9.5px; }
   .sp-num { fill: var(--muted); font-family: var(--mono); font-size: 9.2px; font-variant-numeric: tabular-nums; }
-  .sp-marker { transition: transform 420ms var(--spring); }
+  .sp-marker { transition: transform 580ms var(--spring); }
+  .sp-corridor {
+    transform-box: fill-box;
+    transform-origin: center center;
+    transition: transform 520ms var(--spring), opacity 420ms ease;
+  }
+  .sp-corridor.init { transform: scaleX(0.05); opacity: 0.2; }
+  .sp-delta-vec {
+    transform-box: fill-box;
+    transition: transform 520ms var(--spring);
+  }
+  .sp-delta-vec.init { transform: scaleX(0); }
 
   .warn-banner {
     margin-top: 12px;
@@ -698,7 +709,7 @@
     width: 100%;
     height: 100%;
     transform: scaleX(0);
-    transition: transform 420ms var(--spring);
+    transition: transform 560ms var(--spring);
   }
   .shap-bar.pos {
     background: linear-gradient(90deg, rgba(88, 184, 125, 0.22) 0%, var(--pos-muted) 100%);
@@ -897,7 +908,19 @@
   .svg-chart { width: 100%; display: block; overflow: visible; }
   .svg-lbl { fill: var(--muted); font-family: inherit; font-size: 10.5px; }
   .svg-val { fill: var(--ink); font-family: var(--mono); font-size: 9.8px; font-variant-numeric: tabular-nums; }
-  .svg-bar-grow { transform-box: fill-box; transform-origin: center bottom; animation: barRise 520ms var(--spring) both; }
+  .svg-bar-grow-r { transform-box: fill-box; transform-origin: left center; }
+  .svg-bar-grow-l { transform-box: fill-box; transform-origin: right center; }
+  .svg-bar-grow { transform-box: fill-box; transform-origin: center bottom; }
+  .panel.anim-pending .svg-bar-grow-r,
+  .panel.anim-pending .svg-bar-grow-l { transform: scaleX(0); }
+  .panel.anim-pending .svg-bar-grow { transform: scaleY(0); }
+  .panel.in-view .svg-bar-grow-r,
+  .panel.in-view .svg-bar-grow-l { animation: barSlideX 580ms var(--spring) both; }
+  .panel.in-view .svg-bar-grow { animation: barRise 620ms var(--spring) both; }
+  @keyframes barSlideX {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
   @keyframes barRise {
     from { transform: scaleY(0); }
     to { transform: scaleY(1); }
@@ -1255,6 +1278,7 @@
     const xLo = multToX(r.mult_low);
     const xHi = multToX(r.mult_high);
     const xCur = multToX(r.multiplier);
+    const xStart = multToX(prevMult ?? 1.0);
     const dotColor = untrusted
       ? "var(--muted)"
       : (r.verdict_level === "strong" ? "var(--pos-muted)" : (r.verdict_level === "weak" ? "var(--neg)" : "var(--ink)"));
@@ -1282,7 +1306,7 @@
           const xBase = multToX(baselineA.multiplier);
           const dm = r.multiplier - baselineA.multiplier;
           const vecColor = Math.abs(dm) < 0.04 ? "var(--muted)" : (dm > 0 ? "var(--pos-muted)" : "var(--neg)");
-          return `<line x1="${xBase.toFixed(1)}" y1="29" x2="${xCur.toFixed(1)}" y2="29" stroke="${vecColor}" stroke-width="2" opacity="0.75" />
+          return `<line id="spDeltaVec" class="sp-delta-vec ${reducedMotion ? "" : "init"}" style="transform-origin:${xCur >= xBase ? "left" : "right"} center" x1="${xBase.toFixed(1)}" y1="29" x2="${xCur.toFixed(1)}" y2="29" stroke="${vecColor}" stroke-width="2" opacity="0.75" />
                   <line x1="${xBase.toFixed(1)}" y1="19" x2="${xBase.toFixed(1)}" y2="39" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.8" />
                   <circle cx="${xBase.toFixed(1)}" cy="29" r="3" fill="var(--surface)" stroke="var(--muted)" stroke-width="1.4" />`;
         })()
@@ -1323,7 +1347,7 @@
         deltaCell = `<span class="shap-delta ${cls}">${txt}</span>`;
       }
       return `
-        <div class="shap-item" data-delay="${idx * 28}">
+        <div class="shap-item" data-delay="${idx * 45}">
           <button type="button" class="shap-trigger ${baseMap ? "with-delta" : ""}" aria-expanded="false">
             <span class="shap-name"><span class="shap-caret" aria-hidden="true">▸</span><span>${esc(f.label)}</span></span>
             <span class="shap-track" aria-hidden="true">
@@ -1371,14 +1395,16 @@
           <line x1="14" y1="26.5" x2="366" y2="26.5" stroke="var(--track-top)" stroke-width="1" />
           <line x1="14" y1="32.2" x2="366" y2="32.2" stroke="var(--track-bot)" stroke-width="0.75" />
           <!-- 70% corridor smoked band + end brackets -->
-          <rect x="${xLo.toFixed(1)}" y="22" width="${Math.max(4, xHi - xLo).toFixed(1)}" height="14" rx="2" fill="var(--muted)" opacity="0.16" />
-          <path d="M ${(xLo + 3).toFixed(1)} 22 H ${xLo.toFixed(1)} V 36 H ${(xLo + 3).toFixed(1)}" fill="none" stroke="var(--line-strong)" stroke-width="1.4" />
-          <path d="M ${(xHi - 3).toFixed(1)} 22 H ${xHi.toFixed(1)} V 36 H ${(xHi - 3).toFixed(1)}" fill="none" stroke="var(--line-strong)" stroke-width="1.4" />
+          <g class="sp-corridor ${reducedMotion ? "" : "init"}" id="spCorridor">
+            <rect x="${xLo.toFixed(1)}" y="22" width="${Math.max(4, xHi - xLo).toFixed(1)}" height="14" rx="2" fill="var(--muted)" opacity="0.16" />
+            <path d="M ${(xLo + 3).toFixed(1)} 22 H ${xLo.toFixed(1)} V 36 H ${(xLo + 3).toFixed(1)}" fill="none" stroke="var(--line-strong)" stroke-width="1.4" />
+            <path d="M ${(xHi - 3).toFixed(1)} 22 H ${xHi.toFixed(1)} V 36 H ${(xHi - 3).toFixed(1)}" fill="none" stroke="var(--line-strong)" stroke-width="1.4" />
+          </g>
           <!-- Calibrated ticks -->
           ${ticksSvg}
           ${baseMarker}
           <!-- Machined vertical vernier needle -->
-          <g class="sp-marker" style="transform: translateX(${xCur.toFixed(1)}px)">
+          <g class="sp-marker" id="spMarker" style="transform: translateX(${(reducedMotion ? xCur : xStart).toFixed(1)}px)">
             <rect x="-1.25" y="17" width="2.5" height="22" rx="1.2" fill="${dotColor}" />
             <line x1="0" y1="18" x2="0" y2="38" stroke="${capColor}" stroke-width="0.75" opacity="0.85" />
             <polygon points="0,17 -4,11.5 4,11.5" fill="${capColor}" />
@@ -1405,11 +1431,19 @@
 
     animateNumber($("#heroMult"), prevMult ?? r.multiplier, r.multiplier, (v) => `×${v.toFixed(2)}`);
 
-    // Stagger factor bars
+    // Animate vernier needle, corridor, delta vector, and staggered factor bars
     requestAnimationFrame(() => {
-      document.querySelectorAll(".shap-item").forEach((el) => {
-        const delay = Number(el.dataset.delay || 0);
-        setTimeout(() => el.classList.add("shown"), reducedMotion ? 0 : delay);
+      requestAnimationFrame(() => {
+        const m = $("#spMarker");
+        if (m) m.style.transform = `translateX(${xCur.toFixed(1)}px)`;
+        const c = $("#spCorridor");
+        if (c) c.classList.remove("init");
+        const dv = $("#spDeltaVec");
+        if (dv) dv.classList.remove("init");
+        document.querySelectorAll(".shap-item").forEach((el) => {
+          const delay = Number(el.dataset.delay || 0);
+          setTimeout(() => el.classList.add("shown"), reducedMotion ? 0 : delay);
+        });
       });
     });
 
@@ -1559,10 +1593,14 @@
         <g class="chart-hit" data-tip="${esc(tip)}">
           <rect x="0" y="${y - 3}" width="420" height="26" fill="transparent" />
           <text class="svg-lbl" x="0" y="${y + 13}">${esc(label)}</text>
-          <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="8" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
-          ${cvW > 1 ? `<line x1="${cvCapX.toFixed(1)}" y1="${y}" x2="${cvCapX.toFixed(1)}" y2="${y + 8}" stroke="var(--neu-cap)" stroke-width="1.5"/>` : ""}
-          <rect class="hit-bar" x="${teX.toFixed(1)}" y="${y + 10}" width="${teW.toFixed(1)}" height="8" rx="1.5" fill="${e.test_spearman >= 0 ? "url(#gPosR)" : "url(#gNegL)"}" opacity="0.9"/>
-          ${teW > 1 ? `<line x1="${teCapX.toFixed(1)}" y1="${y + 10}" x2="${teCapX.toFixed(1)}" y2="${y + 18}" stroke="${e.test_spearman >= 0 ? "var(--pos-cap)" : "var(--neg-cap)"}" stroke-width="1.5"/>` : ""}
+          <g class="${e.tg_cv_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 38}ms">
+            <rect class="hit-bar" x="${cvX.toFixed(1)}" y="${y}" width="${cvW.toFixed(1)}" height="8" rx="1.5" fill="${e.tg_cv_spearman >= 0 ? "url(#gNeuR)" : "url(#gNeuL)"}" opacity="0.82"/>
+            ${cvW > 1 ? `<line x1="${cvCapX.toFixed(1)}" y1="${y}" x2="${cvCapX.toFixed(1)}" y2="${y + 8}" stroke="var(--neu-cap)" stroke-width="1.5"/>` : ""}
+          </g>
+          <g class="${e.test_spearman >= 0 ? "svg-bar-grow-r" : "svg-bar-grow-l"}" style="animation-delay:${i * 38 + 45}ms">
+            <rect class="hit-bar" x="${teX.toFixed(1)}" y="${y + 10}" width="${teW.toFixed(1)}" height="8" rx="1.5" fill="${e.test_spearman >= 0 ? "url(#gPosR)" : "url(#gNegL)"}" opacity="0.9"/>
+            ${teW > 1 ? `<line x1="${teCapX.toFixed(1)}" y1="${y + 10}" x2="${teCapX.toFixed(1)}" y2="${y + 18}" stroke="${e.test_spearman >= 0 ? "var(--pos-cap)" : "var(--neg-cap)"}" stroke-width="1.5"/>` : ""}
+          </g>
           <text class="svg-val" x="${(Math.max(zeroX + teW, zeroX + cvW) + 8).toFixed(1)}" y="${y + 14}">${e.tg_cv_spearman >= 0 ? "+" : ""}${e.tg_cv_spearman.toFixed(2)} / ${e.test_spearman >= 0 ? "+" : ""}${e.test_spearman.toFixed(2)}</text>
         </g>`;
     }).join("");
@@ -1582,8 +1620,10 @@
           <rect x="0" y="${y - 2}" width="420" height="24" fill="transparent" />
           <text class="svg-lbl" x="0" y="${y + 13}">${esc(lbl)}</text>
           <rect x="155" y="${y + 3}" width="196" height="12" rx="2" fill="var(--well)" />
-          <rect class="hit-bar" x="155" y="${y + 3}" width="${w.toFixed(1)}" height="12" rx="1.5" fill="${fill}" opacity="${s.low_sample ? "0.5" : "0.88"}"/>
-          <line x1="${(155 + w).toFixed(1)}" y1="${y + 3}" x2="${(155 + w).toFixed(1)}" y2="${y + 15}" stroke="${cap}" stroke-width="1.5" opacity="${s.low_sample ? "0.6" : "0.95"}"/>
+          <g class="svg-bar-grow-r" style="animation-delay:${i * 55}ms">
+            <rect class="hit-bar" x="155" y="${y + 3}" width="${w.toFixed(1)}" height="12" rx="1.5" fill="${fill}" opacity="${s.low_sample ? "0.5" : "0.88"}"/>
+            <line x1="${(155 + w).toFixed(1)}" y1="${y + 3}" x2="${(155 + w).toFixed(1)}" y2="${y + 15}" stroke="${cap}" stroke-width="1.5" opacity="${s.low_sample ? "0.6" : "0.95"}"/>
+          </g>
           <text class="svg-val" x="${(162 + w).toFixed(1)}" y="${y + 13}">×${s.median_mult.toFixed(2)}</text>
         </g>`;
     }).join("");
@@ -1611,7 +1651,7 @@
       return `
         <g class="chart-hit" data-tip="${esc(tip)}">
           <rect x="${bx.toFixed(1)}" y="12" width="${(bWidth + 2).toFixed(1)}" height="106" fill="transparent" />
-          <g class="svg-bar-grow" style="animation-delay:${i * 18}ms">
+          <g class="svg-bar-grow" style="animation-delay:${i * 24}ms">
             <rect class="hit-bar" x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bWidth.toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${inBand ? "url(#gHistPos)" : "url(#gHistNeu)"}" opacity="${inBand ? "0.9" : "0.72"}"/>
             ${c > 0 ? `<line x1="${bx.toFixed(1)}" y1="${by.toFixed(1)}" x2="${(bx + bWidth).toFixed(1)}" y2="${by.toFixed(1)}" stroke="${inBand ? "var(--pos-cap)" : "var(--neu-cap)"}" stroke-width="1.5" opacity="0.9"/>` : ""}
           </g>
@@ -1688,6 +1728,30 @@
     `;
 
     bindChartTooltips();
+    observeAuditPanels();
+  }
+
+  function observeAuditPanels() {
+    const panels = Array.from(document.querySelectorAll("#auditGrid .panel")).filter((p) => p.querySelector(".svg-chart"));
+    if (!panels.length) return;
+    if (reducedMotion || !window.IntersectionObserver) {
+      panels.forEach((p) => p.classList.add("in-view"));
+      return;
+    }
+    const scrollRoot = window.innerWidth <= 960 ? null : $(".audit-scroll");
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const p = entry.target;
+        p.classList.remove("anim-pending");
+        p.classList.add("in-view");
+        obs.unobserve(p);
+      });
+    }, { root: scrollRoot, threshold: 0.12 });
+    panels.forEach((p) => {
+      p.classList.add("anim-pending");
+      obs.observe(p);
+    });
   }
 
   function bindChartTooltips() {
