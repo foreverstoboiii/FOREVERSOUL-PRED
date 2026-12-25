@@ -1,6 +1,16 @@
 # Reach Studio — Instagram Post Reach Predictor
 
-End-to-end ML pipeline, explainability layer (`SHAP` + `Permutation Importance`), OOD novelty detection, FastAPI web interface, and native Windows desktop shell for predicting relative Instagram post reach before publication.
+A **personal end-to-end ML case study and internal workflow tool** built for a single Instagram channel (~454 mature posts, 2025–2026) to estimate relative post reach before publication, inspect feature attributions (`SHAP` + `Permutation Importance`), flag out-of-distribution drafts (`OOD`), and export editing briefs.
+
+> **Scope note:** This repository is **not a plug-and-play universal predictor**. Raw channel exports (`data/`), local config (`configs/config.yaml`), and the trained model bundle (`models/model_bundle.joblib`) are intentionally excluded for privacy. The codebase is published as a complete, testable reference of the data pipeline, validation methodology, inference API, and desktop shell.
+
+---
+
+## Context & Engineering Decisions
+
+- **Real, messy multi-source data:** instead of a static benchmark CSV, the dataset is assembled from four personal sources — Meta Insights CSV exports, a Telegram draft archive, Canva slide exports (OCR), and VERST session metadata — reconciled via a hybrid post-to-draft matcher.
+- **Why the metric is modest by design:** on ~454 real posts subject to audience shifts and Instagram algorithm changes (concept drift), high CV scores usually indicate target leakage. The pipeline enforces a strict `shift(1)` relative log-target and chronological `TimeSeriesSplit(gap=5)` so offline validation reflects actual pre-publish behavior.
+- **Why a regularized blend + OOD detector:** with small, noisy tabular + text data, a lightweight `LightGBM + Ridge` blend outperforms heavier models on CV Spearman (`+0.111`), and a k-NN cosine distance `NoveltyDetector` warns when a draft lies outside historical channel topics.
 
 ---
 
@@ -61,7 +71,28 @@ Selected milestones from [reports/model_report.md](reports/model_report.md) (ful
 
 ## Quick Start
 
-### Web UI (FastAPI)
+### 1. Verification (runs out of the box)
+
+All 24 unit and API tests run on synthetic fixtures with no private data or model bundle required:
+
+```bash
+pip install -r requirements-dev.txt
+pip install -e .
+pytest -q
+```
+
+### 2. Full Pipeline & UI (requires your own exports)
+
+The web UI, desktop app, CLI predictions, and Docker image expect a locally trained `models/model_bundle.joblib`. To adapt the pipeline to your own channel, copy `configs/config.example.yaml` to `configs/config.yaml`, point it at your Meta + Telegram exports, and train:
+
+```bash
+python -m fsp ingest
+python -m fsp target
+python -m fsp match
+python -m fsp train
+```
+
+#### Web UI (FastAPI)
 
 ```bash
 pip install -r requirements.txt
@@ -71,7 +102,7 @@ python -m fsp serve --port 7860
 
 Open `http://127.0.0.1:7860`.
 
-### Windows Desktop App
+#### Windows Desktop App
 
 Native single-instance shell powered by Edge WebView2 (`pywebview`) that owns an embedded `uvicorn` server on an ephemeral loopback port: starts together with a skeleton warm-up screen, focuses the existing window on repeat launch, and shuts down the server cleanly on close.
 
@@ -82,7 +113,7 @@ python -m fsp.desktop --install-shortcut
 
 This generates `reach_studio.ico` and creates a silent `Reach Studio.lnk` shortcut on the Desktop launching `reach_studio.pyw` via `pythonw.exe`.
 
-### CLI (including JSON output)
+#### CLI (including JSON output)
 
 ```bash
 python -m fsp predict \
@@ -92,19 +123,7 @@ python -m fsp predict \
   --json
 ```
 
-### Training Pipeline & Tests
-
-```bash
-pip install -r requirements-dev.txt
-pytest -q
-
-python -m fsp ingest
-python -m fsp target
-python -m fsp match
-python -m fsp train
-```
-
-### Docker
+#### Docker
 
 ```bash
 docker build -t reach-studio .
