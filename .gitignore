@@ -13,3 +13,4 @@ reports/*.html
 .unslop-anything/
 logs/
 .desktop_state.json
+AGENTS.md

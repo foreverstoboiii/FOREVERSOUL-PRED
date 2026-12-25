@@ -1,32 +1,40 @@
-# Как бесплатно задеплоить Reach Studio на телефон (5 простых шагов)
+# Deploying Reach Studio to Hugging Face Spaces (Docker)
 
-Займёт около 5 минут. Команды в терминале не нужны — всё делается в браузере.
+Minimal inference-only deployment exposing the FastAPI web UI on port `7860`.
 
-### Шаг 1. Создай Space на Hugging Face
-1. Зайди на [huggingface.co/new-space](https://huggingface.co/new-space) (если нет аккаунта — зарегистрируйся бесплатно).
-2. Придумай имя, например `reach-studio`.
-3. Выбери **SDK: Docker** (шаблон **Blank**).
-4. Железо оставь **CPU basic · Free**.
-5. Нажми **Create Space**.
+## 1. Create a Space
 
-### Шаг 2. Загрузи файлы проекта
-В созданном Space открой вкладку **Files** → **Add file** → **Upload files** и перетащи:
+1. Open [huggingface.co/new-space](https://huggingface.co/new-space).
+2. Choose a Space name (for example, `reach-studio`).
+3. Select **SDK: Docker** with the **Blank** template.
+4. Keep hardware on **CPU basic · Free** and click **Create Space**.
+
+## 2. Upload Required Files
+
+In the Space repository (**Files → Add file → Upload files**), add only the inference artifacts:
+
 - `Dockerfile`
 - `requirements.txt`
-- папку `src/`
-- папку `configs/` (только `config.example.yaml` — **НЕ** `config.yaml`!)
-- файл `models/model_bundle.joblib` (весит ~1.5 МБ, внутри **нет** твоих текстов и статистики)
+- `src/`
+- `configs/config.example.yaml` (do **not** upload `configs/config.yaml`)
+- `models/model_bundle.joblib` (model bundle without raw post text or exports)
 
-Нажми **Commit changes to main**.
+Commit the changes to `main`.
 
-### Шаг 3. Подожди сборку
-На странице Space появится статус `Building` → через 2–3 минуты сменится на **`Running`**.
+## 3. Build & Access
 
-### Шаг 4. Открой с телефона
-Скопируй ссылку вида `https://<твой-ник>-reach-studio.hf.space` и открой в браузере на телефоне.  
-Нажми **«Поделиться» → «На экран Домой»** (iOS / Android) — откроется как отдельное приложение без адресной строки.
+Wait for the Space status to transition from `Building` to `Running` (typically 2–3 minutes). The application will be available at:
 
-### Что НЕ загружать (для приватности)
-- папку `data/` (сырые выгрузки CSV и `result.json`)
-- `configs/config.yaml` (локальные пути)
-- `reports/match_report.md` (примеры твоих постов)
+```text
+https://<username>-reach-studio.hf.space
+```
+
+On mobile browsers, use **Share → Add to Home Screen** to open Reach Studio as a standalone web app.
+
+## Excluded for Privacy
+
+Do not upload the following local files:
+
+- `data/` (raw CSV exports and Telegram `result.json`)
+- `configs/config.yaml` (local filesystem paths)
+- `reports/match_report.md` (matched post text samples)
